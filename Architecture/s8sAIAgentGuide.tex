@@ -35,9 +35,7 @@ Acceptance and \hyperref[Table:AICompletionChecklist]{completion checklist}.
 This appendix replaces substantive AI-oriented Markdown instructions. A thin
 repository bootstrap may point an AI tool to this appendix, but its routing
 tables, context packs, task steps, prompts, and checklists are maintained only
-as LaTeX repository guidance versioned with the specification. They are excluded
-from the reader publication under the publication rules in
-\path|s8sDocumentGuide.tex|.
+as LaTeX guidance versioned with and included in the specification under \hyperref[Section:SpecificationPublication]{the publication rules}.
 
 \section{Governing Principles}
 \index{source of truth}
@@ -283,7 +281,7 @@ bootstrap: \texttt{CLAUDE.md} for Claude Code or \texttt{AGENTS.md} for
 Codex. Both branches then direct the agent to read the same generic
 \texttt{SKILL.md}. That file points to this guide and the AI Skills Register.
 The tool choice precedes this shared route; \texttt{SKILL.md} is not a third
-choice. Both branches use the same AIS definitions and Appendix D workflow.
+choice. Both branches use the same AIS definitions and \ChapterRef{AIImplementationWorkflow} workflow.
 The selected AIS rows provide explicit source, Context, Steps, and Acceptance
 links; a context pack
 is the linked reading context within this appendix, not an automatically
@@ -749,12 +747,12 @@ Let LaTeX wrap lines automatically to the available width. Do not insert manual
 line breaks or use a verbatim block for prose prompts. Preserve paragraph
 breaks only when the request contains distinct paragraphs. Do not add a frame,
 line numbers, or syntax highlighting. Apply this convention
-to prompt examples throughout the manual, including Appendix~D.
+to prompt examples throughout the manual, including \ChapterRef{AIImplementationWorkflow}.
 
 \subsection{Initialize the Architecture Book}
 \label{Section:AIInitializePrompt}
 \begingroup\ttfamily\raggedright
-\noindent Read s8sAIAgentGuide.tex and use the \hyperref[Skill:AIS-02]{\texttt{AIS-02}} task steps for [Project Name]. Execute using Appendix D. Review the supplied project evidence and create a gap list before editing. Identify missing scope, stakeholders, interfaces, constraints, quality attributes, risks, evidence, and approvals. Identify the available domain profiles and ask me to confirm whether each is Applicable, Not Applicable, or TBD. Read each Applicable or relevant TBD profile and add its concerns to the gap list. After the gap list is reviewed, replace only supported placeholders and develop the document in dependency order. Compile the complete PDF and report unresolved human decisions.\par
+\noindent Read s8sAIAgentGuide.tex and use the \hyperref[Skill:AIS-02]{\texttt{AIS-02}} task steps for [Project Name]. Execute using \ChapterRef{AIImplementationWorkflow}. Review the supplied project evidence and create a gap list before editing. Identify missing scope, stakeholders, interfaces, constraints, quality attributes, risks, evidence, and approvals. Identify the available domain profiles and ask me to confirm whether each is Applicable, Not Applicable, or TBD. Read each Applicable or relevant TBD profile and add its concerns to the gap list. After the gap list is reviewed, replace only supported placeholders and develop the document in dependency order. Compile the complete PDF and report unresolved human decisions.\par
 \endgroup
 
 
@@ -772,31 +770,31 @@ to prompt examples throughout the manual, including Appendix~D.
 
 \subsection{Develop Requirements}
 \begingroup\ttfamily\raggedright
-\noindent Read s8sAIAgentGuide.tex and follow the Requirements context and task steps for \hyperref[Skill:AIS-06]{\texttt{AIS-06}}. Execute using Appendix D. Load every Applicable or TBD domain profile that intersects the work. From the approved objectives and user stories, propose singular, feasible, and verifiable requirements. Classify each one, use shall for the binding obligation, assign one priority and one status, and map it to at least one use case and test case. Do not complete requirements work until each applicable profile concern maps to a new or existing requirement, or to an approved Not Applicable decision with rationale. Do not mark work Done or assign an implementation version without evidence. Update reciprocal mappings, history, and the index; then build and inspect the affected pages.\par
+\noindent Read s8sAIAgentGuide.tex and follow the Requirements context and task steps for \hyperref[Skill:AIS-06]{\texttt{AIS-06}}. Execute using \ChapterRef{AIImplementationWorkflow}. Load every Applicable or TBD domain profile that intersects the work. From the approved objectives and user stories, propose singular, feasible, and verifiable requirements. Classify each one, use shall for the binding obligation, assign one priority and one status, and map it to at least one use case and test case. Do not complete requirements work until each applicable profile concern maps to a new or existing requirement, or to an approved Not Applicable decision with rationale. Do not mark work Done or assign an implementation version without evidence. Update reciprocal mappings, history, and the index; then build and inspect the affected pages.\par
 \endgroup
 
 
 \subsection{Develop Use Cases}
 \begingroup\ttfamily\raggedright
-\noindent Read s8sAIAgentGuide.tex and follow the Use-Case context and task steps for \hyperref[Skill:AIS-07]{\texttt{AIS-07}}. Execute using Appendix D. Derive use cases from the approved actor goals and mapped requirements. Give each use case its own table with actors, trigger, preconditions, main flow, alternate and exception flows, outcome, postconditions, requirements, and tests. Maintain reciprocal links and report any flow that requires a new requirement. Build and inspect the affected pages.\par
+\noindent Read s8sAIAgentGuide.tex and follow the Use-Case context and task steps for \hyperref[Skill:AIS-07]{\texttt{AIS-07}}. Execute using \ChapterRef{AIImplementationWorkflow}. Derive use cases from the approved actor goals and mapped requirements. Give each use case its own table with actors, trigger, preconditions, main flow, alternate and exception flows, outcome, postconditions, requirements, and tests. Maintain reciprocal links and report any flow that requires a new requirement. Build and inspect the affected pages.\par
 \endgroup
 
 
 \subsection{Develop an Architecture Decision}
 \begingroup\ttfamily\raggedright
-\noindent Read s8sAIAgentGuide.tex and follow the Architecture context and task steps for \hyperref[Skill:AIS-08]{\texttt{AIS-08}}. Execute using Appendix D for [decision or subsystem]. Identify driving requirements, quality attributes, constraints, interfaces, and risks. Compare reasonable alternatives and document the trade-off supporting the proposed choice. Update every affected architecture view and editable diagram source. Do not present the proposal as approved. Compile the document and inspect all affected diagrams and pages.\par
+\noindent Read s8sAIAgentGuide.tex and follow the Architecture context and task steps for \hyperref[Skill:AIS-08]{\texttt{AIS-08}}. Execute using \ChapterRef{AIImplementationWorkflow} for [decision or subsystem]. Identify driving requirements, quality attributes, constraints, interfaces, and risks. Compare reasonable alternatives and document the trade-off supporting the proposed choice. Update every affected architecture view and editable diagram source. Do not present the proposal as approved. Compile the document and inspect all affected diagrams and pages.\par
 \endgroup
 
 
 \subsection{Develop Tests and Traceability}
 \begingroup\ttfamily\raggedright
-\noindent Read s8sAIAgentGuide.tex and follow the Testing and Evidence context and \hyperref[Skill:AIS-09]{\texttt{AIS-09}} task steps. Execute using Appendix D. For [requirements or use cases], define repeatable tests with inputs, preconditions, steps, expected results, and required evidence. Update all reciprocal mappings and the traceability matrix. Do not invent an execution result or mark verification complete. Compile the document, check references, and inspect the affected tables.\par
+\noindent Read s8sAIAgentGuide.tex and follow the Testing and Evidence context and \hyperref[Skill:AIS-09]{\texttt{AIS-09}} task steps. Execute using \ChapterRef{AIImplementationWorkflow}. For [requirements or use cases], define repeatable tests with inputs, preconditions, steps, expected results, and required evidence. Update all reciprocal mappings and the traceability matrix. Do not invent an execution result or mark verification complete. Compile the document, check references, and inspect the affected tables.\par
 \endgroup
 
 
 \subsection{Review Release Readiness}
 \begingroup\ttfamily\raggedright
-\noindent Read s8sAIAgentGuide.tex and follow the Release context and task steps for \hyperref[Skill:AIS-12]{\texttt{AIS-12}} and [release]. Execute using Appendix D. Audit requirement status and implementation versions, traceability, verification, validation, defects, operations, rollback, known limitations, and approvals. Separate confirmed evidence from gaps and assumptions. Prepare a release-readiness recommendation for human review, but do not approve release. Build and inspect the final document.\par
+\noindent Read s8sAIAgentGuide.tex and follow the Release context and task steps for \hyperref[Skill:AIS-12]{\texttt{AIS-12}} and [release]. Execute using \ChapterRef{AIImplementationWorkflow}. Audit requirement status and implementation versions, traceability, verification, validation, defects, operations, rollback, known limitations, and approvals. Separate confirmed evidence from gaps and assumptions. Prepare a release-readiness recommendation for human review, but do not approve release. Build and inspect the final document.\par
 \endgroup
 
 

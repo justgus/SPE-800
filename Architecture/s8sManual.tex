@@ -49,12 +49,12 @@
 % DocumentVersion is a draft document revision, not an accepted baseline or software release.
 \newcommand{\FileNamespace}{s8s}
 \newcommand{\ProjectName}{SPE-800-Sensor}
-\newcommand{\DocumentVersion}{2026-11-25}
+\newcommand{\DocumentVersion}{2026-11-30}
 \newcommand{\DocumentStatus}{Draft}
 \newcommand{\DocumentOwner}{Michael Stoddard and Chadwick Adebiyi}
 \newcommand{\DocumentAuthors}{Michael Stoddard and Chadwick Adebiyi}
 \newcommand{\Organization}{Stevens Institute}
-\newcommand{\DocumentDate}{November 25, 2026}
+\newcommand{\DocumentDate}{November 30, 2026}
 \newcommand{\VERSION}{Revision \DocumentVersion}
 
 \hypersetup{
@@ -160,35 +160,39 @@
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
-% Main body: project needs, obligations, design, evaluation, and decisions.
+% Complete template chapters, with project interface and evaluation additions.
 \include{s8sIntroduction}
+\include{s8sDevelopmentPlan}
 \include{s8sSystemContext}
 \include{s8sUserStories}
-\include{s8sUseCases}
 \include{s8sRequirements}
+\include{s8sUseCases}
 \include{s8sArchitectureOverview}
-\include{s8sLogicalView}
 \include{s8sInterfaces}
 \include{s8sUserInterfaceDesign}
+\include{s8sLogicalView}
 \include{s8sProcessView}
-\include{s8sPhysicalView}
 \include{s8sDevelopmentView}
+\include{s8sPhysicalView}
 \include{s8sImplementation}
 \include{s8sVerificationApproach}
-\include{s8sDevelopmentPlan}
-\include{s8sRelease}
-
-% Appendices: full procedures and registers remain in this specification.
-\appendix
 \include{s8sTests}
+\include{s8sTraceability}
 \include{s8sVerification}
 \include{s8sValidation}
-\include{s8sTraceability}
-\include{s8sTestEvidence}
-\include{s8sDocumentHistory}
+\include{s8sRelease}
 
-% Authoring guides, AI workflow, prompt log, and instantiation review are
-% retained as repository sources and intentionally excluded from this PDF.
+\appendix
+\include{s8sDocumentGuide}
+\include{s8sEmbeddedSystemsProfile}
+\include{s8sAIAgentGuide}
+\include{s8sAIImplementationWorkflow}
+\include{s8sAIPromptLog}
+\include{s8sRequirementsGuide}
+\include{s8sTestEvidence}
+\include{s8sInstantiationReview}
+\include{s8sIndependentReview}
+\include{s8sDocumentHistory}
 
 \clearpage
 \let\cleardoublepage\clearpage

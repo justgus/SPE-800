@@ -15,7 +15,7 @@ Organize AI-assisted work from planning through integration and human review.
 Use this shared workflow for the AI skills selected in
 \ChapterRef{AIAgentGuide}: project initialization, architecture documents,
 requirements, user stories, analyses, code, tests, verification, validation,
-and release-readiness recommendations. Appendix~C defines the task inputs,
+and release-readiness recommendations. \ChapterRef{AIAgentGuide} defines the task inputs,
 context, steps, and acceptance criteria; this appendix defines how to plan,
 assign, execute, integrate, check, and review the work with one or more agents.
 Agent count does not change a task's acceptance criteria or human approval
@@ -23,7 +23,7 @@ boundaries. Roles describe responsibilities, not a required agent count.
 Codex supplies the concrete examples; see
 \hyperref[Section:AIOtherTools]{Other AI Tools} for adapting the workflow.
 
-Follow the source-of-truth and human-decision rules in Appendix~C. Use approved
+Follow the source-of-truth and human-decision rules in \ChapterRef{AIAgentGuide}. Use approved
 baselines when implementing code; document drafts and analyses may propose
 changes but shall not claim human approval. Apply checks appropriate to the
 artifact: document builds and reciprocal mappings for architecture content,
@@ -33,7 +33,7 @@ completion criteria belong in the implementation and development-plan
 chapters; controlled relationships remain in their authoritative registers.
 
 Figure~\ref{Figure:AITaskExecutionActivity} connects
-\ChapterRef{AIAgentGuide} to this workflow. Appendix~C supplies the selected
+\ChapterRef{AIAgentGuide} to this workflow. \ChapterRef{AIAgentGuide} supplies the selected
 skill definitions; this workflow applies them with one or multiple agents and
 checks the results against their Acceptance. The final check uses the
 \hyperref[Table:AICompletionChecklist]{completion checklist}; completion does
@@ -67,7 +67,7 @@ launch subagents. Name authoritative sources and deliverables; the
 aiaCoordinator reports actual agents used and project-specific commands.
 See \hyperref[Section:AIAgentDelegation]{Choose and Invoke Agents} for assignment
 and invocation requirements. The examples follow the
-\hyperref[Section:AIPromptFormatting]{prompt formatting convention} in Appendix~C.
+\hyperref[Section:AIPromptFormatting]{prompt formatting convention} in \ChapterRef{AIAgentGuide}.
 
 \begin{samepage}
 \subsection{Start Any Selected AI Skill}
@@ -83,7 +83,7 @@ and invocation requirements. The examples follow the
 \subsection{Develop an Approved Change}
 
 \begingroup\ttfamily\raggedright
-\noindent In [project workspace], develop [approved change] against [approved architecture and requirements]. Read the AI agent guide and Appendix D. As aiaCoordinator, list components, criteria, checks, and decision gaps. Assign bounded tasks with file ownership. You are authorized to use Codex subagent tools for independent work, with at most [N] concurrent agents including yourself. Confirm tool availability, explain the delegation decision, and invoke parallel aiaDeveloper agents only when useful; otherwise work sequentially. Integrate, verify, and obtain independent review. Arrange stakeholder validation; record only observed results. After two failed corrections of one check, pause dependent work and show evidence and options to revise or stop. Ask me to decide material scope, architecture, safety, security, release, or baseline issues. Report files, commands, checks, trace links, validation evidence, assumptions, and gaps. Do not submit or approve the change for me.\par
+\noindent In [project workspace], develop [approved change] against [approved architecture and requirements]. Read the AI agent guide and \ChapterRef{AIImplementationWorkflow}. As aiaCoordinator, list components, criteria, checks, and decision gaps. Assign bounded tasks with file ownership. You are authorized to use Codex subagent tools for independent work, with at most [N] concurrent agents including yourself. Confirm tool availability, explain the delegation decision, and invoke parallel aiaDeveloper agents only when useful; otherwise work sequentially. Integrate, verify, and obtain independent review. Arrange stakeholder validation; record only observed results. After two failed corrections of one check, pause dependent work and show evidence and options to revise or stop. Ask me to decide material scope, architecture, safety, security, release, or baseline issues. Report files, commands, checks, trace links, validation evidence, assumptions, and gaps. Do not submit or approve the change for me.\par
 \endgroup
 
 \end{samepage}
@@ -97,7 +97,7 @@ traceability and document builds. Replace its placeholders with project facts.
 \subsection{Prepare a Requirements Package}
 
 \begingroup\ttfamily\raggedright
-\noindent In [project workspace], develop a reviewable requirements package for [approved scenario]. Read the approved architecture, stakeholder scenario, applicable domain profiles, existing registers, AI agent guide, and Appendix D. List missing source facts as questions; do not invent project facts. Act as aiaCoordinator. First show the sources, artifacts, acceptance criteria, and task boundaries. You are authorized to use Codex subagent tools, with at most four concurrent agents including yourself. Confirm tool availability and explain the delegation decision. If independent work warrants it, invoke up to three AI agents: aiaDeveloperA for stories and validation scenarios, aiaDeveloperB for functional, interface, and fault requirements, aiaDeveloperC for verification and test design. Keep one writer per shared file; if subagents are unavailable, work sequentially. Integrate the outputs, create reciprocal trace links, run document and build checks, and report actual results. Obtain an independent review of the integrated candidate. After two unsuccessful corrections of a failed check, pause dependent work and show me evidence and options. Ask me to decide material scope, architecture, safety, or baseline issues. Report changed files, trace gaps, assumptions, evidence, and open issues. Do not submit or approve a baseline for me.\par
+\noindent In [project workspace], develop a reviewable requirements package for [approved scenario]. Read the approved architecture, stakeholder scenario, applicable domain profiles, existing registers, AI agent guide, and \ChapterRef{AIImplementationWorkflow}. List missing source facts as questions; do not invent project facts. Act as aiaCoordinator. First show the sources, artifacts, acceptance criteria, and task boundaries. You are authorized to use Codex subagent tools, with at most four concurrent agents including yourself. Confirm tool availability and explain the delegation decision. If independent work warrants it, invoke up to three AI agents: aiaDeveloperA for stories and validation scenarios, aiaDeveloperB for functional, interface, and fault requirements, aiaDeveloperC for verification and test design. Keep one writer per shared file; if subagents are unavailable, work sequentially. Integrate the outputs, create reciprocal trace links, run document and build checks, and report actual results. Obtain an independent review of the integrated candidate. After two unsuccessful corrections of a failed check, pause dependent work and show me evidence and options. Ask me to decide material scope, architecture, safety, or baseline issues. Report changed files, trace gaps, assumptions, evidence, and open issues. Do not submit or approve a baseline for me.\par
 \endgroup
 
 \end{samepage}
@@ -317,6 +317,6 @@ pause dependent implementation or release.
 \begin{figure}[htbp]
   \centering
   \resizebox{\linewidth}{!}{\input{TikZ/s8sAIImplementationWorkflow/s8sAITaskExecutionActivity.tex}}
-  \caption{Activity connecting Appendix C skill definitions and Acceptance to Appendix D execution. The agent-count decision belongs to Appendix D for every selected task.}
+  \caption{Activity connecting \ChapterRef{AIAgentGuide} skill definitions and Acceptance to \ChapterRef{AIImplementationWorkflow} execution. The agent-count decision belongs to \ChapterRef{AIImplementationWorkflow} for every selected task.}
   \label{Figure:AITaskExecutionActivity}
 \end{figure}

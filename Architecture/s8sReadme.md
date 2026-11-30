@@ -54,7 +54,7 @@ test result is inferred from the hardware selection.
 ## Build and review
 
 From the Architecture directory: `make -f s8sMakefileMacLinux pdf`.
-The result is [s8sArchitecture.pdf](s8sArchitecture.pdf), the integrated draft System Requirements and Architecture Specification. Full requirements and architecture are in the main body; tests, verification, validation, traceability, evidence, and history are appendices. Authoring and AI guides remain repository sources outside the PDF.
+The result is [s8sArchitecture.pdf](s8sArchitecture.pdf), the integrated draft System Requirements and Architecture Specification. The complete template is included: requirements, architecture, tests, traceability, verification, validation and release are main-body chapters. Authoring and requirements guides, the embedded profile, AI agent guide, execution workflow, prompt log, test evidence, instantiation review, independent review and history are appendices.
 `python3 s8sCheckSources.py` checks active sources and traceability.
 The inherited PowerShell document build remains available as
 `.\s8sMakefilePowerShell.ps1 -Action pdf`; it builds the document and does not verify the control app on Windows 11 or any other target.

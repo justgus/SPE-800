@@ -11,17 +11,20 @@ starting point for project facts, open questions, and stable trace links.
 
 Template lineage is archived in \path|s8sTemplateHistory.tex|.
 
+\paragraph{November 30, 2026: Submission Feedback Revision}
+Restored every ArchitectureDesignTemplate 2.33 chapter and appendix in \path|s8sManual.tex|, including \ChapterRef{AIPromptLog}, \ChapterRef{AIAgentGuide}, \ChapterRef{DocumentGuide}, \ChapterRef{EmbeddedSystemsProfile}, \ChapterRef{AIImplementationWorkflow} and \ChapterRef{RequirementsGuide}. \hyperref[Table:TemplateChapterCoverage]{The coverage register} documents inclusion and supersedes the November 23 publication exclusions. Added verified versioned OMS/UCI bibliography entries and \hyperref[Table:OMSSourceRegister]{section-level source mappings}; project conformance decisions remain open. Added \ChapterRef{IndependentReview} with the user-reported Mike Stoddard review, Chadwick's pending findings, separately scoped PR approval evidence and the authorized independent AI review. No human findings or product compliance results are inferred.
+
 \paragraph{November 25, 2026: Platform Scope and Content Co-ownership}
-The user added Chadwick Adebiyi as a document and technical content co-owner alongside Michael Stoddard; see \hyperref[Table:ProjectOwners]{the owner register}. Expanded the control app to macOS, Windows 11, and iOS in \hyperref[Section:MeasurementMission]{the system context} and \RequirementRef{REQ-C-103}. Refined \RequirementRef{REQ-C-102} to the C++ processing core and added \RequirementRef{REQ-C-104} for the iOS SwiftUI UI, with \TestCaseRef{TC-150}, \VerificationRef{VER-150}, \ValidationRef{VAL-125} and reciprocal links. Updated the architecture views, context diagram, glossary and current scope notes. Linux remains an additional stakeholder request; platform connection feasibility, toolchains and iOS language integration remain \hyperref[Question:Q-106]{Q-106} and \hyperref[Question:Q-121]{Q-121}. Historical transcripts and earlier build evidence retain their original context. See \href{s8sAIPromptLog.tex}{the interaction record source}.
+The user added Chadwick Adebiyi as a document and technical content co-owner alongside Michael Stoddard; see \hyperref[Table:ProjectOwners]{the owner register}. Expanded the control app to macOS, Windows 11, and iOS in \hyperref[Section:MeasurementMission]{the system context} and \RequirementRef{REQ-C-103}. Refined \RequirementRef{REQ-C-102} to the C++ processing core and added \RequirementRef{REQ-C-104} for the iOS SwiftUI UI, with \TestCaseRef{TC-150}, \VerificationRef{VER-150}, \ValidationRef{VAL-125} and reciprocal links. Updated the architecture views, context diagram, glossary and current scope notes. Linux remains an additional stakeholder request; platform connection feasibility, toolchains and iOS language integration remain \hyperref[Question:Q-106]{Q-106} and \hyperref[Question:Q-121]{Q-121}. Historical transcripts and earlier build evidence retain their original context. See \ChapterRef{AIPromptLog}.
 
 \paragraph{November 25, 2026: Ordered Integration}
-At the user's request, the Architecture Specification publication was merged into origin/main first (\texttt{e593772}); the recording and playback stories and review corrections were then reconciled with that publication. The authoritative root remains \path|s8sManual.tex| and the reader output remains \path|s8sArchitecture.pdf|. Preserved the complete \ChapterRef{UserStories}, \ChapterRef{Requirements} and evidence registers, repository-only authoring guidance, shared co-author metadata and reciprocal trace links. Document checks are recorded in \href{s8sInstantiationReview.tex}{the review source}; product execution and stakeholder validation remain Pending.
+At the user's request, the Architecture Specification publication was merged into origin/main first (\texttt{e593772}); the recording and playback stories and review corrections were then reconciled with that publication. The authoritative root remains \path|s8sManual.tex| and the reader output remains \path|s8sArchitecture.pdf|. Preserved the complete \ChapterRef{UserStories}, \ChapterRef{Requirements} and evidence registers, repository-only authoring guidance, shared co-author metadata and reciprocal trace links. Document checks are recorded in \ChapterRef{InstantiationReview}; product execution and stakeholder validation remain Pending.
 
 \paragraph{November 25, 2026: Playback Review Corrections}
-Added \RequirementRef{REQ-F-127}, \TestCaseRef{TC-149} and \VerificationRef{VER-149} for recording-specific initialization on every playback start/restart, with reciprocal links through \UserStoryRef{US-06}, \UseCaseRef{UC-05} and \ValidationRef{VAL-123}. Clarified speed-scaled intervals in \RequirementRef{REQ-Q-101}, matching \TestCaseRef{TC-132}. Expanded \hyperref[Section:RecordingPlaybackDecisions]{the owned decisions} for capture-start state, compatibility and initialization alternatives. All new obligations remain Proposed and product evidence Pending. See \href{s8sAIPromptLog.tex}{the interaction record source}.
+Added \RequirementRef{REQ-F-127}, \TestCaseRef{TC-149} and \VerificationRef{VER-149} for recording-specific initialization on every playback start/restart, with reciprocal links through \UserStoryRef{US-06}, \UseCaseRef{UC-05} and \ValidationRef{VAL-123}. Clarified speed-scaled intervals in \RequirementRef{REQ-Q-101}, matching \TestCaseRef{TC-132}. Expanded \hyperref[Section:RecordingPlaybackDecisions]{the owned decisions} for capture-start state, compatibility and initialization alternatives. All new obligations remain Proposed and product evidence Pending. See \ChapterRef{AIPromptLog}.
 
 \paragraph{November 23, 2026: Recording and Playback Engineering Package}
-Added \UseCaseRef{UC-03} through \UseCaseRef{UC-06} and their four scenario diagrams in \ChapterRef{UseCases}. Added 28 \hyperref[Table:RecordingPlaybackRequirements]{Proposed requirements}, individual \hyperref[Table:RecordingPlaybackTests]{planned tests} and \hyperref[Table:RecordingPlaybackVerification]{verification plans}, and four \hyperref[Table:RecordingPlaybackValidation]{use-case validation plans}. Updated reciprocal story and trace links, \ArchitectureRef{ARC-106}, the \ChapterRef{ProcessView} cross-reference, glossary and \hyperref[Section:RecordingPlaybackDecisions]{owned decisions}. Generalized the source checker to validate grouped use-case validations while retaining requirement-level verification checks. No product execution or baseline approval is claimed. See \href{s8sAIPromptLog.tex}{the interaction record source}.
+Added \UseCaseRef{UC-03} through \UseCaseRef{UC-06} and their four scenario diagrams in \ChapterRef{UseCases}. Added 28 \hyperref[Table:RecordingPlaybackRequirements]{Proposed requirements}, individual \hyperref[Table:RecordingPlaybackTests]{planned tests} and \hyperref[Table:RecordingPlaybackVerification]{verification plans}, and four \hyperref[Table:RecordingPlaybackValidation]{use-case validation plans}. Updated reciprocal story and trace links, \ArchitectureRef{ARC-106}, the \ChapterRef{ProcessView} cross-reference, glossary and \hyperref[Section:RecordingPlaybackDecisions]{owned decisions}. Generalized the source checker to validate grouped use-case validations while retaining requirement-level verification checks. No product execution or baseline approval is claimed. See \ChapterRef{AIPromptLog}.
 
 \paragraph{November 23, 2026: Consecutive Story Numbering}
 At the user's request, renumbered the replay-output story from its original
@@ -29,7 +32,7 @@ proposal ID US-11 to \UserStoryRef{US-09} in
 \hyperref[Table:UserStories]{the story register} and updated references in
 \hyperref[Table:StakeholderNeeds]{the stakeholder register},
 \hyperref[Section:RecordingPlaybackTraceGaps]{traceability}, and
-\href{s8sAIPromptLog.tex}{the interaction record source}.
+\ChapterRef{AIPromptLog}.
 
 \paragraph{November 23, 2026}
 Added the user-accepted recording and playback stories
@@ -40,7 +43,7 @@ and acceptance intent. Updated \hyperref[Table:StakeholderNeeds]{stakeholder lin
 and recorded \hyperref[Section:RecordingPlaybackTraceGaps]{pending trace mappings}.
 Priorities and engineering details remain unresolved; this change records
 accepted needs without claiming implementation or test evidence. See
-\href{s8sAIPromptLog.tex}{the interaction record source}.
+\ChapterRef{AIPromptLog}.
 
 \paragraph{November 23, 2026}
 The user requested an integrated System Requirements and Architecture
@@ -66,10 +69,10 @@ ownership and acceptance roles are unchanged.
 \paragraph{November 19, 2026}
 The user requested routine verbatim conversation exports to
 \path|docs/chats/| under Architecture, with timestamps on prompts and responses.
-Added \href{s8sAIAgentGuide.tex}{the repository conversation transcript rule}, a local
+Added \hyperref[Rule:AIChatLogging]{the conversation transcript rule}, a local
 exporter, and a thin Architecture discovery pointer. The rule states the
 capture boundary for an active final response; no background service or
-publication authorization is implied. See \href{s8sAIPromptLog.tex}{the retained prompt-log source}.
+publication authorization is implied. See \ChapterRef{AIPromptLog}.
 
 \paragraph{November 18, 2026}
 Added user-supplied candidate acquisition behavior, timing, local sample
@@ -88,5 +91,5 @@ decision. See \hyperref[Section:ReviewDecisions]{the review decision agenda}.
 The user confirmed SPE-800-Sensor, namespace \texttt{s8s}, the documentation
 scope and system boundary, stakeholders, owners, and the Embedded Systems
 profile. AIS-02 established this standalone review candidate in
-\path|Architecture/|. See \ChapterRef{DevelopmentPlan}; the initialization interaction and review are retained in \href{s8sAIPromptLog.tex}{the prompt-log source} and \href{s8sInstantiationReview.tex}{the instantiation-review source}.
+\path|Architecture/|. See \ChapterRef{DevelopmentPlan}; the initialization interaction and review are retained in \ChapterRef{AIPromptLog} and \ChapterRef{InstantiationReview}.
 

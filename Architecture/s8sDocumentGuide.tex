@@ -104,32 +104,20 @@ route from repository bootstrap files to task selection and execution.
 
 \section{Integrated Specification Publication}
 \label{Section:SpecificationPublication}
-The authoritative root remains \path|s8sManual.tex|. The reader publication
-is \path|s8sArchitecture.pdf|, titled System Requirements and Architecture
-Specification. The root includes the complete project requirements and
-architecture in the main body, followed by detailed test, verification,
-validation, traceability, evidence, and history appendices. Each controlled
-artifact has one authoritative source and retains its stable ID.
+The authoritative root remains \path|s8sManual.tex|. The publication is \path|s8sArchitecture.pdf|, titled System Requirements and Architecture Specification. In response to submission feedback on November 30, 2026, it includes every chapter and appendix from ArchitectureDesignTemplate 2.33. The original template sequence is retained, with the project interface and evaluation chapters added alongside the relevant views. Requirements, tests, traceability, verification, validation and release remain full main-body chapters; their controlled IDs are preserved.
 
-Authoring instructions, template initialization, the Embedded Systems
-tailoring profile, the AI Agent Usage Guide and execution workflow, prompt
-log, and instantiation review are retained in repository LaTeX sources and
-excluded from the reader publication. Generic requirement-writing guidance
-is retained in \path|s8sRequirementsGuide.tex|. This exclusion changes
-publication scope, not the applicability of repository instructions or the
-Embedded Systems profile. Source-only records can be linked by filename;
-internal PDF links shall target included labels.
+The appendices include this Document Authoring Guide, the Embedded Systems profile, AI Agent Usage Guide, AI-Assisted Execution Workflow, AI Prompt Log, Requirements Authoring Guide, Test Evidence, Instantiation Review, \ChapterRef{IndependentReview} and Document History. Generic examples remain clearly identified as guidance; they are not additional project requirements or passing product evidence. This restores publication visibility and supersedes the November 23 exclusion policy. \hyperref[Table:TemplateChapterCoverage]{The template coverage register} records every original chapter and appendix.
 
-From \path|Architecture/|, run
-\texttt{make -f s8sMakefileMacLinux pdf} and
-\texttt{python3 s8sCheckSources.py}. The build uses the root above with
-job name \texttt{s8sArchitecture}, then runs BibTeX, makeglossaries,
-makeindex, and two additional LaTeX passes. The Windows counterpart is
-\texttt{s8sMakefilePowerShell.ps1 -Action pdf}; its execution is not claimed
-by a macOS build. No includeonly filter is used for publication checks.
-Inspect all changed pages and validate internal link targets before delivery.
-The former generated \path|s8sManual.pdf| is superseded by this output;
-its previous versions remain in Git history.
+From \path|Architecture/|, run the complete document build and source checks:
+\begin{verbatim}
+make -f s8sMakefileMacLinux pdf
+python3 s8sCheckSources.py
+\end{verbatim}
+The build uses job name \texttt{s8sArchitecture} and runs BibTeX, makeglossaries, makeindex and two additional LaTeX passes. The Windows counterpart is:
+\begin{verbatim}
+s8sMakefilePowerShell.ps1 -Action pdf
+\end{verbatim}
+Windows execution is not claimed by a macOS build. No includeonly filter is used for publication checks. Inspect changed pages and validate internal link targets before delivery. The former generated \path|s8sManual.pdf| is superseded by this output; its previous versions remain in Git history.
 
 \section{Project Document Authorship}
 \label{Rule:ProjectDocumentAuthorship}
@@ -440,6 +428,7 @@ citations, glossary links, the index, and cross-references.
 Included TikZ sources require no separate rendering command; \texttt{pdflatex}
 compiles them with their owning chapters:
 
+\begingroup\footnotesize
 \begin{verbatim}
 pdflatex -interaction=nonstopmode -halt-on-error -jobname=s8sArchitecture s8sManual.tex
 bibtex s8sArchitecture
@@ -448,6 +437,7 @@ makeindex s8sArchitecture.idx
 pdflatex -interaction=nonstopmode -halt-on-error -jobname=s8sArchitecture s8sManual.tex
 pdflatex -interaction=nonstopmode -halt-on-error -jobname=s8sArchitecture s8sManual.tex
 \end{verbatim}
+\endgroup
 
 \subsection{Build Verification and Troubleshooting}
 
@@ -543,3 +533,43 @@ citations, and evidence cannot be hidden.
 The user confirmed \texttt{s8s} on November 9, 2026 for this standalone project. The active root is \path|s8sManual.tex| and the \texttt{FileNamespace} macro is \texttt{s8s}. Chapters, front matter, bibliography, build scripts, project assets, generated outputs, and new review artifacts follow this namespace. Stable architecture IDs and labels are independent of filenames and remain governed by their registers.
 
 The tool-mandated discovery names \path|AGENTS.md| and \path|SKILL.md| are explicit exceptions. The externally maintained \path|cornell.cls|, \path|IEEEtran.cls|, and \path|IEEEtran.bst| retain their upstream names. These exceptions do not establish another project namespace. Historical examples and history archives are not active project specifications.
+
+\section{Complete Template Coverage}
+\label{Section:TemplateChapterCoverage}
+The source template is \path|ArchitectureDesignTemplate-2.33/dsnManual.tex|, version 2.33. All template inclusions have project-owned counterparts in this PDF; project additions do not replace template responsibilities. Front matter, glossary, bibliography and index are retained. Archived demonstration registers are not included as competing project obligations.
+\small
+\begin{tabularx}{\linewidth}{L{5.5cm}Y}
+\caption{Template Chapter and Appendix Coverage\label{Table:TemplateChapterCoverage}}\\
+\toprule Template responsibility & Included project definition\\\midrule
+\endfirsthead
+\toprule Template responsibility & Included project definition\\\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Purpose and Scope & \ChapterRef{Introduction}\\
+Governance, Risks, and Open Decisions & \ChapterRef{DevelopmentPlan}\\
+System Context & \ChapterRef{SystemContext}\\
+Stakeholder and User Stories & \ChapterRef{UserStories}\\
+System Requirements & \ChapterRef{Requirements}\\
+Use Cases & \ChapterRef{UseCases}\\
+Architecture Overview & \ChapterRef{ArchitectureOverview}\\
+Stakeholder Interaction & \ChapterRef{UserInterfaceDesign}\\
+Logical View & \ChapterRef{LogicalView}\\
+Runtime Behavior & \ChapterRef{ProcessView}\\
+Development View & \ChapterRef{DevelopmentView}\\
+Physical Deployment & \ChapterRef{PhysicalView}\\
+Implementation Constraints & \ChapterRef{Implementation}\\
+Tests & \ChapterRef{Tests}\\
+Traceability & \ChapterRef{Traceability}\\
+Verification & \ChapterRef{Verification}\\
+Validation & \ChapterRef{Validation}\\
+Baseline and Acceptance Status & \ChapterRef{Release}\\
+Document Authoring Guide & \ChapterRef{DocumentGuide}\\
+Embedded Systems Tailoring Profile & \ChapterRef{EmbeddedSystemsProfile}\\
+AI Agent Usage Guide & \ChapterRef{AIAgentGuide}\\
+AI-Assisted Execution Workflow & \ChapterRef{AIImplementationWorkflow}\\
+AI Prompt Log & \ChapterRef{AIPromptLog}\\
+Test Evidence & \ChapterRef{TestEvidence}\\
+Document History & \ChapterRef{DocumentHistory}\\
+\end{tabularx}
+\normalsize

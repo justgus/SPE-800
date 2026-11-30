@@ -1,0 +1,52 @@
+\chapter{Independent Review Record}
+\ChapterLabel{IndependentReview}
+\label{Section:IndependentReviewResponsibility}
+This appendix records review identity, independence, scope, findings and dispositions for the submitted specification. Document authorship is inherited from \DocumentAuthors; the identity of a reviewer is recorded separately.
+
+\section{Submission Feedback and Revision Scope}
+\label{Section:SubmissionFeedback}
+On November 30, 2026, the user supplied submission feedback recognizing the requirements and evidence tables and requesting restoration of the complete template, versioned OMS sources with section references, and an independent review record. The feedback's reviewer identity, original review date and controlled submission revision were not supplied; no identity or date is inferred. This revised draft restores the template under \hyperref[Table:TemplateChapterCoverage]{the coverage register} and adds \hyperref[Table:OMSSourceRegister]{the OMS source register}.
+
+\section{Available Review Evidence}
+\label{Section:AvailableReviewEvidence}
+GitHub PR 7, \href{https://github.com/justgus/SPE-800/pull/7}{Expand control app platforms and content co-ownership}, records an APPROVED review by \texttt{chadwickade} (Chadwick Adebiyi), submitted November 25, 2026 at 17:18:38 America/New\_York (UTC-05:00). The reviewed branch head was \href{https://github.com/justgus/SPE-800/commit/6c9ec5914b85640b4f7d80064b3f0f562a23f001}{\texttt{6c9ec59}}; the review body is empty. This is evidence of approval of that PR, not a detailed findings report or review of the November 30 revision. Chadwick is a document author and technical content co-owner under \hyperref[Table:ProjectOwners]{the owner register}, so independence from this architecture's development is not established by that approval.
+
+\subsection{PR Authorship and Review Activity}
+The user clarified on November 30 that Mike Stoddard created PRs 5 and 7 and reviewed the results of PR 6. GitHub identifies \texttt{justgus} as author of \href{https://github.com/justgus/SPE-800/pull/5}{PR 5} and \href{https://github.com/justgus/SPE-800/pull/7}{PR 7}, and \texttt{chadwickade} as author of \href{https://github.com/justgus/SPE-800/pull/6}{PR 6}. The review-submission and issue-discussion APIs returned no formal reviews or discussion comments for PRs 5 and 6 when checked November 30. That absence does not contradict Mike's reported review of PR 6 results; it means GitHub does not supply the findings, review date or reviewed revision for that activity. Chadwick's \href{https://github.com/justgus/SPE-800/pull/7#pullrequestreview-6065772728}{PR 7 approval} is the formal review evidence located. PR creation and merge activity are not substitutes for review findings.
+
+\section{Human Review Findings}
+\label{Section:HumanReviewFindings}
+\begin{tabularx}{\linewidth}{L{1.4cm}L{3.1cm}L{2.4cm}Y}
+\caption{Human Review Findings and Evidence\label{Table:HumanReviewFindings}}\\
+\toprule Record & Reviewer & Review date & Findings, scope and disposition\\\midrule
+\endfirsthead
+\toprule Record & Reviewer & Review date & Findings, scope and disposition\\\midrule
+\endhead
+\bottomrule
+\endlastfoot
+HR-01 & Mike Stoddard (document owner Michael Stoddard) & November 24, 2026 & On November 30, the user reported reviewing the package on November 24 with no findings. Recorded as a completed human review with no findings, as reported. The reviewed package's controlled revision/hash was not provided; this does not establish review of the later November 30 changes. The user also reported reviewing PR 6 results, with its review date, revision and findings not separately supplied.\\
+HR-02 & Chadwick Adebiyi & Pending findings & The user designated Chadwick as the second human reviewer. His findings, review date, reviewed revision and disposition are to be supplied. The separate PR 7 approval above is retained as evidence of that PR review, not interpreted as an undocumented no-findings report.\\
+\end{tabularx}
+
+Both designated human reviewers are project authors/content owners. These records preserve their findings and approval evidence without asserting independence from authorship. Human review findings on the revised package, and the applicability of any rubric-specific independence requirement, remain explicit follow-up items.
+
+\section{Independent Review Disposition}
+\label{Section:IndependentReviewDisposition}
+\begin{tabularx}{\linewidth}{L{4cm}Y}
+\caption{Independent Review Evidence and Disposition\label{Table:IndependentReviewRecord}}\\
+\toprule Field & Recorded evidence or gap\\\midrule
+\endfirsthead
+\toprule Field & Recorded evidence or gap\\\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Record & IR-01: November 30 submission-feedback revision.\\
+Candidate & Draft revision \DocumentVersion; authored root \path|s8sManual.tex| and output \path|s8sArchitecture.pdf|.\\
+Independent reviewer & A separate aiaReviewer was authorized by the user November 30, 2026. Assignment follows creation of a stable integrated candidate; reviewer identity and actual results will be recorded after execution. The authoring agent's self-review does not establish independence.\\
+Scope & Complete template coverage; OMS document versions and section links; requirements/evidence consistency; explicit assumptions and open decisions.\\
+Required evidence & Reviewer identity and role; independence statement; controlled candidate revision; review date; findings with source locations and severity; author responses; recheck and reviewer disposition.\\
+Findings and closure & Pending independent examination. Submission-feedback actions are recorded above; a successful build does not close independent-review findings.\\
+Disposition & \StatusPending. Human technical acceptance and stakeholder validation are not implied.\\
+\end{tabularx}
+
+Michael Stoddard coordinates review under \hyperref[Table:ProjectOwners]{the owner register}. An uninvolved human or separately authorized aiaReviewer must examine the integrated candidate before IR-01 can be recorded as completed. If the submission rubric requires a human review, an AI review is supplementary and does not replace that evidence.
