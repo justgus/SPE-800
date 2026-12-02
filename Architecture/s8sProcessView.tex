@@ -7,10 +7,81 @@ This chapter describes conversion, association, qualification, and publication w
 \section{Measurement Flow}
 The high-level flow is \UseCaseRef{UC-01}: conversion code and clock/counter value become available; interface logic captures and associates them, transfers the acquisition record through FT245R USB, and the control app on macOS, Windows 11, or iOS receives, qualifies, and publishes the result. Figure~\ref{Figure:SensorContext} shows this direction; \ArchitectureRef{ARC-103} and \ArchitectureRef{ARC-104} define the allocation.
 
-The word alongside does not guarantee simultaneous sampling or coherent capture. Conversion completion, counter transition/rollover, serialization, USB delivery, host qualification, and publication are different events. Their ordering, deadlines, latency, clock relationships, and timestamps remain \hyperref[Question:Q-103]{Q-103}, \hyperref[Question:Q-104]{Q-104}, \hyperref[Question:Q-111]{Q-111}, \hyperref[Question:Q-112]{Q-112}. No thread, queue, scheduling, or state-machine structure is selected.
+The word alongside does not guarantee simultaneous sampling or coherent capture. Conversion completion, counter transition/rollover, serialization, USB delivery, host qualification, and publication are different events. Their ordering, deadlines, latency, clock relationships, and timestamps remain \hyperref[Question:Q-103]{Q-103}, \hyperref[Question:Q-104]{Q-104}, \hyperref[Question:Q-111]{Q-111}, \hyperref[Question:Q-112]{Q-112}. The proposed queue collaboration and session state models below refine the host behavior. Concrete scheduling and platform APIs remain open.
 
 \section{Fault and Maintenance Paths}
-\UseCaseRef{UC-02} addresses source connection and operating health independently of measurement qualification. A connection can exist without demonstrated operation, and a received record does not by itself prove measurement usability. The required evidence, stale/unknown behavior, fault detection, recovery, and publication policy remain \hyperref[Question:Q-107]{Q-107}, \hyperref[Question:Q-113]{Q-113}, \hyperref[Question:Q-114]{Q-114}, \hyperref[Question:Q-115]{Q-115}. A complete state model and exception transition table depend on those decisions; this revision does not invent fail-safe or suppression behavior.
+\UseCaseRef{UC-02} addresses source connection and operating health independently of measurement qualification. A connection can exist without demonstrated operation, and a received record does not by itself prove measurement usability. The required evidence, stale/unknown behavior, fault detection, recovery, and publication policy remain \hyperref[Question:Q-107]{Q-107}, \hyperref[Question:Q-113]{Q-113}, \hyperref[Question:Q-114]{Q-114}, \hyperref[Question:Q-115]{Q-115}. The user-confirmed behavior is in \hyperref[Section:AcquisitionRecordingPolicy]{Acquisition and Recording Policy}; the lifecycle below uses symbolic guards for the unresolved timing and recovery thresholds.
 
 \section{Candidate Recording and Playback Scenarios}
-The recording activity, playback interaction and observable playback states are defined with \UseCaseRef{UC-03}, \UseCaseRef{UC-05} and \UseCaseRef{UC-06}, respectively. \ArchitectureRef{ARC-106} links their proposed responsibilities to requirements. The sequence lanes and states express scenario behavior; internal scheduling, buffering, concurrency with live acquisition, clock implementation and checkpoint design remain open in \hyperref[Section:RecordingPlaybackDecisions]{the decision register}. Detailed execution diagrams belong here after those decisions; the scenario figures remain in \ChapterRef{UseCases}.
+The recording activity, playback interaction and observable playback states are defined with \UseCaseRef{UC-03}, \UseCaseRef{UC-05} and \UseCaseRef{UC-06}, respectively. \ArchitectureRef{ARC-106} links their proposed responsibilities to requirements. The playback sequence lanes and states express scenario behavior; playback scheduling, concurrency with live acquisition, clock implementation and checkpoint design remain open in \hyperref[Section:RecordingPlaybackDecisions]{the decision register}. The acquisition/recording interactions below implement the confirmed qualitative policies while retaining the two explicit TBD dependencies. Existing playback diagrams remain supplementary in \ChapterRef{UseCases}.
+
+\section{Recording Interaction and Concurrent Handoff}
+\label{Section:RecordingInteraction}
+Figures~\ref{Figure:RecordingSequence}, \ref{Figure:RecordingErrorSequence} and \ref{Figure:RecordingStopSequence} are linked parts of one recording scenario. The human lane represents the Operator for acquisition controls and the Field-Engineer for recording controls. Every collaborator is defined in \hyperref[Table:ClassResponsibilities]{the class responsibility register}. Start acquisition establishes host reception; start recording is a separate request. The sensor/FTDI hardware supplies packets across the subsystem boundary through \hyperref[Class:AcquisitionReader]{AcquisitionReader}; neither host start nor stop asserts an unspecified physical-sensor command.
+
+The producer and storage writer are concurrent execution contexts; the model does not mandate OS threads. The producer distributes live output and offers immutable packet values to the recording buffer. Successful enqueue transfers the recording copy; dequeue transfers it to the writer until successful persistence or explicit failure. Publication through \hyperref[Class:MissionGateway]{MissionGateway} continues independently of recording stop or recording failure. Buffer capacity/backpressure and bounded publication latency remain \hyperref[Question:Q-131]{Q-131}; this diagram is not evidence of meeting throughput or timing budgets.
+\begin{figure}[!htbp]\centering
+\resizebox{\linewidth}{!}{\input{TikZ/s8sProcessView/s8sRecordingSequence.tex}}
+\caption{Recording scenario, part A: start requests and representative concurrent reading and storage.}\label{Figure:RecordingSequence}
+\end{figure}
+\clearpage
+Figure~\ref{Figure:RecordingErrorSequence} shows the SDK read-error alternative: report OMS error status with zero associated data, then retry automatically under the symbolic recovery policy. A successful retry returns the acquisition session to Running. A missing-sample error packet is saved only with an expected timestamp established by \hyperref[Question:Q-132]{Q-132}; detection time is not substituted. Extended-gap packet counts and numerical retry limits are deliberately not invented. Retry exhaustion requests orderly acquisition shutdown and a fault outcome; a recording-only stop during recovery still leaves recovery running.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sProcessView/s8sRecordingErrorSequence.tex}}
+\caption{Recording scenario, part B: SDK read-error alternative and recovery.}\label{Figure:RecordingErrorSequence}
+\end{figure}
+\clearpage
+Figure~\ref{Figure:RecordingStopSequence} shows recording stop. Close admission to the recording buffer, then save pending packets while live packets continue to OMS. Completion waits for the last write and successful finalization. For acquisition stop or recovery exhaustion, cancel the reader and wait for quiescence first. Accept any packet completed before quiescence, then close recording admission and drain and finalize. Close the reader and report acquisition stopped only after that outcome. No further reads or retries occur while Stopping. A disk error reports recording failure and incomplete content instead of successful completion.
+\begin{figure}[!htbp]\centering
+\resizebox{\linewidth}{!}{\input{TikZ/s8sProcessView/s8sRecordingStopSequence.tex}}
+\caption{Recording scenario, part C: stop recording, drain, finalization and storage-failure alternative.}\label{Figure:RecordingStopSequence}
+\end{figure}
+\clearpage
+
+The separate acquisition-stop interaction in Figure~\ref{Figure:AcquisitionStopSequence} completes the Operator's acquisition session. It reuses part C only when a recording remains active; after a recording-only stop, acquisition may continue until this later request.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sProcessView/s8sAcquisitionStopSequence.tex}}
+\caption{Recording scenario, part D: explicit acquisition stop and completed shutdown.}\label{Figure:AcquisitionStopSequence}
+\end{figure}
+\clearpage
+
+\section{Acquisition Session Lifecycle}
+\label{Section:AcquisitionLifecycle}
+Figure~\ref{Figure:AcquisitionStates} models the host acquisition session. Idle has no open session; Starting covers connection/readiness work; Running accepts packets; Recovering keeps the session active while automatic reads attempt recovery; Stopping means a request is accepted but reader quiescence, recording drain and resource release are incomplete; Faulted retains a completed fault shutdown for acknowledgement. Separate Starting and Stopping states prevent requests from being mistaken for completed work. Recovering is distinct because errors are visible while continued acquisition is attempted.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sProcessView/s8sAcquisitionStates.tex}}
+\caption{Proposed acquisition states with triggers, guards and effects.}\label{Figure:AcquisitionStates}
+\end{figure}
+\clearpage
+\small
+\begin{tabularx}{\linewidth}{L{2.1cm}L{4.0cm}Y}
+\caption{Acquisition Transition Contract\label{Table:AcquisitionTransitions}}\\
+\toprule From / to & Event and guard & Effect\\\midrule
+\endfirsthead
+\toprule From / to & Event and guard & Effect\\\midrule
+\endhead
+\bottomrule\endlastfoot
+Idle / Starting & startAcquisition & Open the reader and establish readiness; do not report Running yet.\\
+Starting / Running & readerReady & Begin packet reception and live publication.\\
+Starting / Stopping & startupFailed or stopAcquisition & Report startup error if applicable; cancel pending open/read work and release resources through shutdown.\\
+Running / Recovering & sdkReadError & Report OMS error health/status with zero associated data; retain recording and enter automatic recovery.\\
+Running / Running & missingPacket [timing contract establishes loss] & Report loss; record error status, zero data and expected timestamp if recording admission is open. Detection rule is \hyperref[Question:Q-132]{Q-132}.\\
+Recovering / Recovering & retryDue [recoveryAllowed] & Retry read; report SDK errors and record established missing slots without inventing times or counts. Retry guard is \hyperref[Question:Q-133]{Q-133}.\\
+Recovering / Running & readSucceeded [recovery success criteria met] & Resume normal packet publication; detailed success criteria remain \hyperref[Question:Q-133]{Q-133}.\\
+Starting, Running, Recovering / Stopping & stopAcquisition; or recoveryLimitReached in Recovering & Stop retry scheduling, cancel/quiesce reception, then close any recording admission and request drain/finalize. Record requested-stop or fault outcome.\\
+Stopping / Idle or Faulted & shutdownComplete [reader quiescent; recording inactive or completion/failure reported; connection released] & Report acquisition stopped. Requested stop returns Idle; startup failure or exhausted recovery enters Faulted. Recording failure remains separately visible.\\
+Faulted / Idle & acknowledge [reset criteria met] & Clear the session fault for a later explicit start; reset criteria remain \hyperref[Question:Q-133]{Q-133}.\\
+\end{tabularx}
+\normalsize
+Stop while Idle is an idempotent no-op; repeated stop while Stopping does not restart draining. Start outside Idle is rejected with current state and does not create another reader. SDK errors during Stopping cannot restart recovery. A recording-only stop causes no acquisition-state transition. Recording completion does not imply the sensor stopped producing data or OMS delivery ended.
+
+\clearpage
+\section{Recording Lifecycle and Consistency}
+\label{Section:RecordingLifecycle}
+The separate recording lifecycle in Figure~\ref{Figure:RecordingStates} permits acquisition to remain Running or Recovering while recording is Draining, Stopped or Failed. Opening is needed because storage must be ready before admission opens. Draining closes admission and includes the outstanding write and finalization; it is not completed shutdown. Failed preserves a visible incomplete-recording result. No new recording starts during Opening or Draining.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sProcessView/s8sRecordingStates.tex}}
+\caption{Proposed recording lifecycle, independent of the acquisition lifecycle.}\label{Figure:RecordingStates}
+\end{figure}
+
+Starting a recording is allowed only while acquisition is Running or Recovering and storage setup succeeds. A stop during Opening cancels admission setup and finalizes any opened artifact before reporting Stopped, or reports Failed on storage error. Stop during Draining is idempotent. From Failed, a later start requires failure acknowledgement/disposition and usable storage; failed content is not silently discarded. A stop-acquisition request during Opening prevents admission and waits for the recording setup/failure outcome. Read errors change acquisition state, not recording state; storage errors change recording state, not acquisition state. These rules align the four sequence parts with the two state models. Expected sample timing and recovery guards remain \hyperref[Question:Q-132]{Q-132} and \hyperref[Question:Q-133]{Q-133}; the model supports their future definition without pretending the thresholds are known.
