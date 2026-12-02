@@ -60,5 +60,29 @@ ready events at the approved rate, compare timestamps with an independent
 clock, and interrupt the source to check stale-data behavior. Perform OMS
 conformance checks after approval of the program interface decision.
 
+
+\section{Versioned OMS and UCI Sources}
+\label{Section:OMSSources}
+The source set below was inspected on November 30, 2026 from public Air Force DTO documents dated January 22, 2026. The OMS D\&D version inventory identifies its component revisions \cite[Sec.~2, Table~2.1-1]{OMSVDD25}. These are versioned reference inputs for the mission-interface design, not a claim that the project has adopted every standard obligation or achieved compliance. Approval of the project OMS version, CAL profile, UCI schema/message revision, status mapping and service contract remains in \hyperref[Table:OMSStatusDecisions]{the owned decision register}.
+\small
+\begin{tabularx}{\linewidth}{L{4.1cm}L{3.4cm}Y}
+\caption{OMS and UCI Source Register\label{Table:OMSSourceRegister}}\\
+\toprule Source and revision & Verified sections & Project application and remaining decision\\\midrule
+\endfirsthead
+\toprule Source and revision & Verified sections & Project application and remaining decision\\\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{OMSC-VDD-001}, Rev M, v002.5 \cite{OMSVDD25} & Sec.~2, Table~2.1-1 & Establishes the OMS D\&D document inventory. Retain the selected revisions with the project interface baseline.\\
+\textbf{OMSC-STD-001}, Rev M, v2.5 \cite{OMSStandard25} & Secs.~6.3.1, 6.5.2, 7--9 & Review messaging, CAL allocation, compliance tiers, verification cross-reference and assessment evidence for \ArchitectureRef{ARC-105} and \RequirementRef{REQ-OMS-01}. Entity roles, applicable obligations and tier remain to be selected.\\
+\textbf{OMSC-SPC-001}, Rev L, D\&D v2.5 \cite{OMSCAL25} & Secs.~4.8, 4.11, 5.4, 5.6--5.9, 6 & Review topics, publish/subscribe, writer/reader behavior, QoS, bus connection state and CAL verification. Define the actual service contract and delivery/recovery behavior under \hyperref[Question:Q-114]{Q-114} and \hyperref[Question:Q-126]{Q-126}.\\
+\textbf{OMSC-SPC-008}, Rev K, D\&D v2.5 \cite{OMSCxxCAL25} & Secs.~1.1, 2, 3 & Reference the C++ schema-to-interface generation model for the proposed C++ mission gateway. Generator, schema release, build dependencies and supported platform integration remain open; no generated code is claimed.\\
+\textbf{OAC-STD-001}, Rev I, UCI v2.5 \cite{UCIStandard25} & Secs.~1.2.2, 1.2.5, 3, 5 & Distinguish the UCI schema, program schema, compliance and message versioning. Select and retain the actual schema files and sensor-status message/type revision before \TestCaseRef{TC-119}; this standard document alone does not identify the project's message.\\
+\end{tabularx}
+\normalsize
+
+\paragraph{Application to the project boundary.}
+\RequirementRef{REQ-OMS-01} remains Proposed. \TestCaseRef{TC-119} and \VerificationRef{VER-119} require the selected versioned artifacts and mapping, rather than an unqualified reference to ``OMS.'' CAL writer return is not necessarily proof of receipt by a subscriber \cite[Sec.~5.6]{OMSCAL25}; retain observations at the mission-consumer boundary when evaluating delivery. The raw FT245R acquisition record and local sample interface are not automatically UCI messages. SwiftUI remains the iOS presentation technology; this reference set does not select a Swift CAL binding or resolve iOS acquisition access.
+
 \section{Platform Connection and iOS UI Boundaries}
 The control-app platform scope is \RequirementRef{REQ-C-103}; the C++ processing core and iOS SwiftUI UI follow \RequirementRef{REQ-C-102} and \RequirementRef{REQ-C-104}. Define each platform's acquisition-access contract and the iOS UI/core contract under \hyperref[Question:Q-106]{Q-106} and \hyperref[Question:Q-121]{Q-121}. The latter must address transferred data/status, ownership, concurrency, lifecycle and errors before an interoperation mechanism is selected. The existing sample and OMS contracts remain the semantic authorities; selecting iOS does not establish a working hardware-access path.

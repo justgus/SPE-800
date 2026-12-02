@@ -16,6 +16,17 @@ def visit(p):
             active.add(target); visit(target)
 visit(root)
 joined='\n'.join(authored(p.read_text()) for p in active)
+# Submission requires every original template chapter and appendix, plus the
+# split requirements guide and the published review evidence.
+required_chapters = ['Introduction','DevelopmentPlan','SystemContext','UserStories',
+    'Requirements','UseCases','ArchitectureOverview','UserInterfaceDesign',
+    'LogicalView','ProcessView','DevelopmentView','PhysicalView','Implementation',
+    'Tests','Traceability','Verification','Validation','Release','DocumentGuide',
+    'EmbeddedSystemsProfile','AIAgentGuide','AIImplementationWorkflow','AIPromptLog',
+    'TestEvidence','DocumentHistory','RequirementsGuide','InstantiationReview',
+    'IndependentReview']
+assert {b/('s8s'+name+'.tex') for name in required_chapters} <= active, 'missing required template/review source'
+
 # Check every reader-facing internal target after publication scope changes.
 labels=set(re.findall(r'\\label\{([^{}]+)\}',joined))
 labels.update('Chapter:'+v for v in re.findall(r'\\ChapterLabel\{([^{}]+)\}',joined))
@@ -24,6 +35,8 @@ for kind in ['UserStory','Requirement','UseCase','Architecture','TestCase','Veri
 targets=set(re.findall(r'\\(?:hyperref|hyperlink)\[([^\]]+)\]',joined))
 targets.update(re.findall(r'\\(?:ref|pageref|autoref)\*?\{([^{}]+)\}',joined))
 targets.update('Chapter:'+v for v in re.findall(r'\\ChapterRef\{([^{}]+)\}',joined))
+targets={target for target in targets if '#' not in target}
+targets.update(re.findall(r'\\AIActivityRef\{([^{}]+)\}',joined))
 assert targets<=labels, ('unresolved publication targets', sorted(targets-labels))
 assert r'\newcommand{\FileNamespace}{s8s}' in joined
 assert not re.search(r'(?m)^\s*\\includeonly\{',root.read_text())

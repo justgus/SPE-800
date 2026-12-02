@@ -14,7 +14,7 @@ acquisition hardware and the primarily C++ control app on macOS, Windows 11, and
 clock/counter, interface logic, and FT245R are external to the control app.
 The physical quantity enters the system at the sensor. The Mission application is external to the system. It receives qualified
 sensor samples and sensor status through the Open Mission Systems (OMS)
-interface. The \ChapterRef{UseCases} boundary is the sensor processing
+interface; the versioned reference inputs are in \hyperref[Table:OMSSourceRegister]{the OMS source register}. The \ChapterRef{UseCases} boundary is the sensor processing
 subsystem, which receives samples from the external Sensor/FTDI hardware.
 The arrows show the direction and content of the measurement flow. See
 \ArchitectureRef{ARC-103} and \ArchitectureRef{ARC-104} for the allocation
