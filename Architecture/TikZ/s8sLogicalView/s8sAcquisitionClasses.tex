@@ -1,0 +1,30 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=4.0cm,inner sep=6pt}]
+\node[cls] (reader) at (0,0) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:AcquisitionReader]{AcquisitionReader}
+ \nodepart{second}+ open()\\+ read()\\+ cancel()\\+ close()};
+\node[cls] (controller) at (6.4,0) {\centering\hyperref[Class:AcquisitionController]{AcquisitionController}
+ \nodepart{second}+ startAcquisition()\\+ stopAcquisition()\\+ startRecording()\\+ stopRecording()\\+ handleReadError()\\+ acceptPacket()};
+\node[cls] (gateway) at (12.8,0) {\centering\hyperref[Class:MissionGateway]{MissionGateway}
+ \nodepart{second}+ publish(packet)\\+ publishReadError()};
+\node[cls] (ftdi) at (0,-5.3) {\centering\hyperref[Class:FtdiReader]{FtdiReader}
+ \nodepart{second}+ open()\\+ read()\\+ cancel()\\+ close()};
+\node[cls] (recorder) at (6.4,-5.3) {\centering\hyperref[Class:Recorder]{Recorder}
+ \nodepart{second}+ open()\\+ writeNext()\\+ stopRecording()\\+ finalize()\\+ fail()};
+\node[cls] (storage) at (12.8,-5.3) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:RecordingStorage]{RecordingStorage}
+ \nodepart{second}+ open()\\+ append(packet)\\+ finalize()};
+\node[cls] (packet) at (0,-10.6) {\centering\hyperref[Class:SamplePacket]{SamplePacket}
+ \nodepart{second}data\\health/status\\timestamp\\sequence/counter context};
+\node[cls] (buffer) at (6.4,-10.6) {\centering\hyperref[Class:RecordingBuffer]{RecordingBuffer}
+ \nodepart{second}+ offer(packet)\\+ take()\\+ closeAdmission()\\+ drained()};
+\draw[dashed,-{Triangle[open,length=3mm,width=3mm]}] (ftdi.north) -- (reader.south);
+\draw (reader.east) -- node[above,pos=0.15]{1} node[above,pos=0.85]{1} (controller.west);
+\draw (controller.east) -- node[above,pos=0.15]{1} node[above,pos=0.85]{1} (gateway.west);
+\draw (controller.south) -- node[left,pos=0.15]{1} node[left,pos=0.85]{0..1} (recorder.north);
+\draw (recorder.east) -- node[above,pos=0.15]{1} node[above,pos=0.85]{1} (storage.west);
+\draw[{Diamond[length=3mm,width=2.6mm]}-] (recorder.south) -- node[left,pos=0.15]{1} node[left,pos=0.85]{1} (buffer.north);
+\draw (packet.east) -- node[above,pos=0.23]{0..*} node[above,pos=0.77]{0..1} (buffer.west);
+\draw[->,dashed] (controller.east) -- (9.5,0) -- (9.5,-10.6) -- (buffer.east);
+\node[fill=white,align=center,text width=2.6cm] at (9.5,-8.2) {offers packet values};
+\node[align=left,text width=4.8cm] at (12.7,-10.7)
+ {Solid diamond: composition.\\Plain line: association.\\Dashed triangle: realization.\\Dashed arrow: dependency.};
+\end{tikzpicture}

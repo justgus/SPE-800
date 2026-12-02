@@ -1,7 +1,7 @@
 \chapter{Use Cases}
 \ChapterLabel{UseCases}
 \label{Section:UseCasesResponsibility}
-This chapter describes live measurement delivery and diagnostic recording and playback through six candidate scenarios, with actors, flows, requirements, planned evidence and open decisions.
+This chapter describes live measurement delivery and diagnostic recording and playback through seven candidate scenarios, with actors, flows, requirements, planned evidence and open decisions.
 
 \section{Scenario Scope}
 The use-case boundary is the sensor processing subsystem. The Sensor/FTDI
@@ -14,11 +14,21 @@ OMS baseline and the sample and status contracts in
 
 Diagnostic scenarios retain the sensor processing subsystem boundary and add the engineering actors, recording storage and selected replay consumer. \gls{diagnosticrecording} preserves the observations available at the selected capture boundary; \gls{playback} supplies those recorded inputs for investigation. These scenarios and diagrams are proposed behavior, not selected software components or an executed product. These diagnostic scenarios inherit the platform and UI constraints in \ArchitectureRef{ARC-101}; they do not select additional hardware or UI technologies.
 \index{diagnostic recording}\index{playback}
+\clearpage
+\section{Use-Case Diagrams}
+\label{Section:UseCaseDiagrams}
 Figure~\ref{Figure:DiagnosticUseCases} introduces \UseCaseRef{UC-03}, \UseCaseRef{UC-04}, \UseCaseRef{UC-05}, and \UseCaseRef{UC-06}.
 \begin{figure}[htbp]\centering
 \resizebox{0.98\linewidth}{!}{\input{TikZ/s8sUseCases/s8sDiagnosticUseCases.tex}}
 \caption{Engineering actors and recording/playback goals at the subsystem boundary.}\label{Figure:DiagnosticUseCases}
 \end{figure}
+
+Figure~\ref{Figure:UseCaseDiagram} shows the acquisition and recording actor goals. \UseCaseRef{UC-07} owns start/stop acquisition; \UseCaseRef{UC-03} owns start/stop recording. The Field-Engineer acts as the recording operator. Sensor/FTDI hardware is a supporting external system that supplies samples, not a human user. Host acquisition controls do not assert a reverse command to the physical sensor. Storage is an external persistence service used to fulfill the recording goal. Internal reads, enqueue operations and file writes are collaborations, not separate actor goals.
+\begin{figure}[htbp]\centering
+\input{TikZ/s8sUseCases/s8sUseCaseDiagram.tex}
+\caption{Acquisition and recording goals, external actors, and the sensor processing subsystem boundary.}\label{Figure:UseCaseDiagram}
+\end{figure}
+\clearpage
 
 \section{Receive Qualified Sensor Samples}
 
@@ -37,13 +47,13 @@ ID & \UseCaseID{UC-01}\\
 External input & Sensor/FTDI hardware delivers a conversion code and its associated counter value.\\
 External recipient & Mission application via OMS.\\
 Source stories & \UserStoryRef{US-01}, \UserStoryRef{US-02}, \UserStoryRef{US-03}, \UserStoryRef{US-04}.\\
-Requirements & \RequirementRef{REQ-F-101}, \RequirementRef{REQ-F-102}, \RequirementRef{REQ-F-103}, \RequirementRef{REQ-C-101}, \RequirementRef{REQ-C-102}, \RequirementRef{REQ-C-103}, \RequirementRef{REQ-C-104}, \RequirementRef{REQ-F-104}, \RequirementRef{REQ-F-105}, \RequirementRef{REQ-F-106}, \RequirementRef{REQ-F-107}, \RequirementRef{REQ-I-101}, \RequirementRef{REQ-SMP-01}, \RequirementRef{REQ-TIM-01}, \RequirementRef{REQ-IF-01}, \RequirementRef{REQ-TIM-02}, \RequirementRef{REQ-F-110}\\
-Tests & \TestCaseRef{TC-101}, \TestCaseRef{TC-102}, \TestCaseRef{TC-103}, \TestCaseRef{TC-104}, \TestCaseRef{TC-105}, \TestCaseRef{TC-106}, \TestCaseRef{TC-150}, \TestCaseRef{TC-107}, \TestCaseRef{TC-108}, \TestCaseRef{TC-109}, \TestCaseRef{TC-110}, \TestCaseRef{TC-113}, \TestCaseRef{TC-114}, \TestCaseRef{TC-115}, \TestCaseRef{TC-116}, \TestCaseRef{TC-118}, \TestCaseRef{TC-120}\\
+Requirements & \RequirementRef{REQ-F-101}, \RequirementRef{REQ-F-102}, \RequirementRef{REQ-F-103}, \RequirementRef{REQ-C-101}, \RequirementRef{REQ-C-102}, \RequirementRef{REQ-C-103}, \RequirementRef{REQ-C-104}, \RequirementRef{REQ-F-104}, \RequirementRef{REQ-F-105}, \RequirementRef{REQ-F-106}, \RequirementRef{REQ-F-107}, \RequirementRef{REQ-I-101}, \RequirementRef{REQ-SMP-01}, \RequirementRef{REQ-TIM-01}, \RequirementRef{REQ-IF-01}, \RequirementRef{REQ-TIM-02}, \RequirementRef{REQ-F-110}, \RequirementRef{REQ-F-130}\\
+Tests & \TestCaseRef{TC-101}, \TestCaseRef{TC-102}, \TestCaseRef{TC-103}, \TestCaseRef{TC-104}, \TestCaseRef{TC-105}, \TestCaseRef{TC-106}, \TestCaseRef{TC-150}, \TestCaseRef{TC-107}, \TestCaseRef{TC-108}, \TestCaseRef{TC-109}, \TestCaseRef{TC-110}, \TestCaseRef{TC-113}, \TestCaseRef{TC-114}, \TestCaseRef{TC-115}, \TestCaseRef{TC-116}, \TestCaseRef{TC-118}, \TestCaseRef{TC-120}, \TestCaseRef{TC-153}\\
 Preconditions & The hardware link, capture rules, qualification rules, and OMS sample contract are configured for the scenario.\\
 Trigger & A sample arrives from the Sensor/FTDI hardware.\\
 Main flow & The subsystem receives the sample and associated counter value, determines measurement usability, and exposes the local sample record under \RequirementRef{REQ-IF-01}. The Mission application receives the qualified value, status, and timing over OMS. The producer and contract for mission sample delivery are open in \hyperref[Question:Q-118]{Q-118}. The Operator sees the reading attributes at the agreed point of use under \RequirementRef{REQ-F-110}; on iOS the control-app UI uses SwiftUI under \RequirementRef{REQ-C-104}. As earlier samples are processed, acquisition continues as called for by \UserStoryRef{US-02}.\\
 Success outcome & The Mission application receives and interprets the qualified sample according to the agreed OMS sample contract.\\
-Alternate flow & If a reading is unusable, apply the qualification and publication rules agreed in \hyperref[Question:Q-113]{Q-113} and \hyperref[Question:Q-114]{Q-114}. The disposition remains open.\\
+Alternate flow & If a reading is unusable, apply the qualification and publication rules agreed in \hyperref[Question:Q-113]{Q-113} and \hyperref[Question:Q-114]{Q-114}. Other qualification dispositions remain open; SDK recovery follows \hyperref[Section:AcquisitionRecordingPolicy]{the acquisition policy}.\\
 Exceptions & Partial records, loss of input, and delivery failures require agreed handling in \hyperref[Question:Q-107]{Q-107} and \hyperref[Question:Q-114]{Q-114}. Stream cadence and allowable gaps remain open in \hyperref[Question:Q-104]{Q-104}.\\
 Postconditions & The Mission application has the sample and its qualification information for the successful transfer.\\
 \end{tabularx}
@@ -125,11 +135,11 @@ ID & \UseCaseID{UC-02}\\
 Status source & The subsystem uses observed source connection and operating-health information.\\
 External recipient & Mission application via OMS.\\
 Source stories & \UserStoryRef{US-01} for availability and \UserStoryRef{US-04} for the documented status interface.\\
-Requirements & \RequirementRef{REQ-F-108}, \RequirementRef{REQ-F-109}, \RequirementRef{REQ-SMP-02}, \RequirementRef{REQ-OMS-01}\\
-Tests & \TestCaseRef{TC-111}, \TestCaseRef{TC-112}, \TestCaseRef{TC-117}, \TestCaseRef{TC-119}\\
+Requirements & \RequirementRef{REQ-F-108}, \RequirementRef{REQ-F-109}, \RequirementRef{REQ-SMP-02}, \RequirementRef{REQ-OMS-01}, \RequirementRef{REQ-I-104}\\
+Tests & \TestCaseRef{TC-111}, \TestCaseRef{TC-112}, \TestCaseRef{TC-117}, \TestCaseRef{TC-119}, \TestCaseRef{TC-154}\\
 Preconditions & Source-health criteria and the OMS status contract are defined for the scenario.\\
 Trigger & A source-status observation becomes available for reporting. Reporting cadence and change triggers remain open in \hyperref[Question:Q-114]{Q-114}.\\
-Main flow & The subsystem determines source connection and operating-health status from available observations and reports derived status to the Mission application. The mapping from observations to valid, stale, or faulted status remains open in \hyperref[Question:Q-125]{Q-125}.\\
+Main flow & The subsystem determines source connection and operating-health status from available observations and reports derived status to the Mission application. SDK read errors produce error health/status with zero associated data under \RequirementRef{REQ-I-104}. The remaining mapping from observations to valid, stale, or faulted status is open in \hyperref[Question:Q-125]{Q-125}.\\
 Success outcome & The Mission application can interpret the reported source condition using the agreed OMS status contract.\\
 Alternate flow & When observations are stale or insufficient, apply the agreed reporting policy. Status vocabulary and handling remain open in \hyperref[Question:Q-115]{Q-115}.\\
 Exceptions & Missing observations and loss of delivery require agreed handling in \hyperref[Question:Q-107]{Q-107} and \hyperref[Question:Q-114]{Q-114}.\\
@@ -183,11 +193,7 @@ Postconditions & Source status is available to the Mission application for the s
 \item[Response measure] Run the same status contract cases before and after the swap. Record state, freshness, and interpretation mismatches and whether the contract or connection design needed to change. Compatibility criteria are open in \hyperref[Question:Q-114]{Q-114}.
 \end{description}
 
-\begin{figure}[htbp]\centering
-\input{TikZ/s8sUseCases/s8sUseCaseDiagram.tex}
-\caption{Sensor/FTDI input and OMS outputs at the sensor processing subsystem boundary.}\label{Figure:UseCaseDiagram}
-\end{figure}
-
+\clearpage
 \section{Record a Diagnostic Session}
 \par\medskip
 \small
@@ -202,18 +208,19 @@ Field & Candidate scenario\\\midrule
 \bottomrule
 \endlastfoot
 ID & \UseCaseID{UC-03}\\
-Actors & Field-Engineer; Acquisition-Developer supplies reference inputs during verification.\\
+Goal & Save an interpretable diagnostic recording of live sensor packets and error events for later investigation.\\
+Actors & Field-Engineer (recording operator); Sensor/FTDI hardware supplies external input; recording storage persists the output.\\
 Source stories & \UserStoryRef{US-05}, \UserStoryRef{US-08}\\
 Requirements & \RequirementRef{REQ-F-111}, \RequirementRef{REQ-F-112}, \RequirementRef{REQ-D-101}, \RequirementRef{REQ-D-102}, \RequirementRef{REQ-F-113}, \RequirementRef{REQ-D-103}, \RequirementRef{REQ-Q-102}, \RequirementRef{REQ-Q-103}, \RequirementRef{REQ-Q-104}, \RequirementRef{REQ-Q-105}\\
 Tests & \TestCaseRef{TC-121}, \TestCaseRef{TC-122}, \TestCaseRef{TC-123}, \TestCaseRef{TC-124}, \TestCaseRef{TC-125}, \TestCaseRef{TC-126}, \TestCaseRef{TC-144}, \TestCaseRef{TC-145}, \TestCaseRef{TC-146}, \TestCaseRef{TC-147}\\
 Validation & \ValidationRef{VAL-121}\\
-Preconditions & The recording boundary, schema, context metadata and fault policy are defined; storage and representative input are available.\\
+Preconditions & Acquisition is active (Running or Recovering); the recording schema and capture context are configured and storage is writable. Expected-sample timing is required for missing-sample timestamps; \hyperref[Question:Q-132]{Q-132} remains open.\\
 Trigger & The Field-Engineer requests a diagnostic recording.\\
-Main flow & 1. The Field-Engineer starts recording. 2. The subsystem records the observed samples, results and diagnostic events with capture context. 3. Recording continues under the agreed live load. 4. The Field-Engineer requests stop. 5. The subsystem finalizes the recording under the stop-and-flush policy.\\
+Main flow & 1. The Field-Engineer requests recording. 2. Open the file and retain capture context before enabling recording admission. 3. Acquisition supplies packets while a concurrent writer saves accepted packets in order. 4. The Field-Engineer requests stop recording. 5. Close recording admission, drain accepted packets and finish any in-flight write. 6. Finalize the file, then report recording complete. Live acquisition and OMS delivery continue.\\
 Success outcome & A readable incident recording retains the agreed capture interval, data associations and context for later investigation.\\
-Alternate flow & Known input/recorder gaps are identified; invalid inputs retain the representation defined by the recording schema.\\
+Alternate flow & On missing sensor packets, save error status, zero data and the expected-sample timestamp under \hyperref[Section:RecordingPacketContract]{the packet contract}. SDK errors report through OMS and trigger automatic recovery; they do not immediately end recording. Explicit acquisition stop or exhausted recovery closes reception and then drains any active recording.\\
 Exceptions & Storage is unavailable/full, writes fail, or capture is interrupted. Report failure and preserve recoverable content according to the policy; do not report successful completion for a failed recording.\\
-Postconditions & The recording is finalized, or an explicit failure and incomplete-content disposition is available.\\
+Postconditions & Recording completion means all accepted packets were saved and the file finalized; otherwise recording failure and incomplete content are reported. A recording-only stop leaves live acquisition and OMS delivery running.\\
 Open decisions & \hyperref[Question:Q-127]{Q-127}, \hyperref[Question:Q-131]{Q-131}. Other applicable contracts are linked from each requirement.\\
 \end{tabularx}
 \normalsize
@@ -322,3 +329,29 @@ Figure~\ref{Figure:PlaybackStates} illustrates the candidate observable states. 
 \resizebox{0.96\linewidth}{!}{\input{TikZ/s8sUseCases/s8sPlaybackStates.tex}}
 \caption{Candidate playback states and stakeholder control transitions.}\label{Figure:PlaybackStates}
 \end{figure}
+
+\section{Control Acquisition}
+\label{Section:ControlAcquisition}
+\small
+\begin{tabularx}{\linewidth}{L{2.8cm}Y}
+\caption{Control Acquisition\label{Table:UC-07}}\\
+\toprule Field & Candidate scenario\\\midrule
+\endfirsthead
+\toprule Field & Candidate scenario\\\midrule
+\endhead
+\bottomrule\endlastfoot
+ID & \UseCaseID{UC-07}\\
+Goal & Start live reception or stop the acquisition session with an explicit completion outcome.\\
+Actors & Operator; Sensor/FTDI hardware supplies external input; Mission application receives live OMS output.\\
+Source stories & \UserStoryRef{US-01}\\
+Requirements & \RequirementRef{REQ-F-128}, \RequirementRef{REQ-F-129}\\
+Tests & \TestCaseRef{TC-151}, \TestCaseRef{TC-152}\\
+Validation & \ValidationRef{VAL-126}, \ValidationRef{VAL-127}\\
+Preconditions & Start: session Idle, connection configuration available. Stop: session Starting, Running or Recovering.\\
+Trigger & Operator requests start acquisition or stop acquisition.\\
+Main success flow & Start: establish the host connection and readiness, then receive and publish live packets. Stop: request reader cancellation and wait for quiescence, close any active recording input, drain and finalize it, release the connection, then report acquisition stopped.\\
+Alternatives & SDK recovery is automatic under \hyperref[Requirement:REQ-F-130]{REQ-F-130}. A recording-only stop follows \UseCaseRef{UC-03} and leaves acquisition running. Duplicate start/stop requests do not create duplicate sessions or completion events.\\
+Exceptions & Connection startup failure reports a fault. Recording failure is reported independently during shutdown. Recovery-limit shutdown and reset criteria remain \hyperref[Question:Q-133]{Q-133}; cancellation/platform details remain \hyperref[Question:Q-107]{Q-107}.\\
+Postconditions & Start: one live acquisition session is active. Stop: reader is quiescent, the connection is released, and recording completion or failure is explicit before acquisition-stopped is reported.\\
+\end{tabularx}
+\normalsize

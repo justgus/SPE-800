@@ -1,0 +1,23 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ lane/.style={draw,align=center,text width=2.8cm,minimum height=1cm},
+ note/.style={fill=white,align=center,inner sep=3pt}]
+\node[lane] at (0,0) {Operator};
+\node[lane] at (4,0) {\hyperref[Class:AcquisitionController]{Acquisition\\Controller}};
+\node[lane] at (8,0) {\hyperref[Class:AcquisitionReader]{Acquisition\\Reader}};
+\node[lane] at (12,0) {\hyperref[Class:Recorder]{Recorder}};
+\foreach \x in {0,4,8,12} {\draw[dashed] (\x,-0.6) -- (\x,-14.9);}
+\draw[->] (0,-1.6) -- node[above]{stopAcquisition()} (4,-1.6);
+\node[note] at (7,-2.6) {Enter Stopping; disable retries.};
+\draw[->] (4,-3.6) -- node[above]{cancel()} (8,-3.6);
+\node[note,text width=12cm] at (6,-4.8) {Accept any packet completed before cancellation is acknowledged; later callbacks cannot introduce new packets after quiescence.};
+\draw[->,dashed] (8,-6) -- node[above]{readerQuiescent} (4,-6);
+\draw[dotted] (-1.5,-6.7) rectangle (13.5,-10.4);
+\node[note,anchor=north west] at (-1.4,-6.75) {\textbf{opt} [recording active or opening]};
+\draw[->] (4,-8) -- node[above]{close admission; drain/finalize} (12,-8);
+\node[note] at (7,-9) {\textbf{ref} \hyperref[Figure:RecordingStopSequence]{part C}: await finalization or explicit recording failure};
+\draw[->,dashed] (12,-10) -- node[above]{recordingComplete or recordingFailed} (4,-10);
+\draw[->] (4,-11.2) -- node[above]{close()} (8,-11.2);
+\draw[->,dashed] (8,-12.2) -- node[above]{connection released} (4,-12.2);
+\draw[->,dashed] (4,-13.3) -- node[above]{acquisitionStopped(outcome)} (0,-13.3);
+\node[note,text width=13cm] at (6,-14.5) {Requested stop ends Idle. Recovery exhaustion uses the same shutdown collaboration and ends Faulted. Sensor hardware itself is not commanded to stop by this model.};
+\end{tikzpicture}

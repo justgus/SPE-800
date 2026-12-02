@@ -1,11 +1,11 @@
 \chapter{Logical View}
 \ChapterLabel{LogicalView}
 \label{Section:LogicalViewResponsibility}
-This chapter defines conceptual responsibilities and data boundaries without selecting C++ classes.
+This chapter defines conceptual responsibilities and a proposed initial class model for acquisition and recording.
 
 
 \section{Responsibility and Contract Map}
-These are conceptual responsibilities, not implemented classes. The register identifies their inputs, outputs, and governing requirements. No class diagram or C++ API is selected.
+The measurement map records conceptual responsibilities and governing requirements. The \hyperref[Table:ClassResponsibilities]{class responsibility register} below proposes software collaborators; it does not claim implemented C++ APIs.
 
 \small
 \begin{tabularx}{\linewidth}{L{3.0cm}Y}
@@ -32,3 +32,32 @@ iOS presentation & \RequirementRef{REQ-C-104}, \RequirementRef{REQ-F-110}; proce
 \section{Data Meaning and Invariants Awaiting Definition}
 \label{Section:DataMeaning}
 Conversion code, counter value, host qualification status, and published code are separate terms. The published code is not assumed to be the raw conversion code. Counter value is not assumed to be elapsed time, absolute time, or the host receive timestamp. A record's association, timing origin, field units, lifecycle, and representation are defined only after \hyperref[Question:Q-111]{Q-111}, \hyperref[Question:Q-112]{Q-112}, \hyperref[Question:Q-114]{Q-114} is resolved. No packed structure, byte order, checksum, or wall-clock mapping is introduced here.
+
+\section{Initial Acquisition and Recording Class Model}
+\label{Section:InitialClassModel}
+Figure~\ref{Figure:AcquisitionClasses} proposes the collaborators needed by \UseCaseRef{UC-07}, \UseCaseRef{UC-01} and \UseCaseRef{UC-03}. Class names link to their individual responsibility entries. Operations describe contracts, not a complete API or a selected threading library. The reader abstraction isolates platform/SDK access; a direct SDK dependency throughout the controller was rejected for this initial model because it couples session policy to device access. A recording buffer separates reading from disk latency; synchronous disk writes in the reader would impede the continuity goal in \UserStoryRef{US-02}. Capacity and overload behavior remain \hyperref[Question:Q-131]{Q-131}.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sLogicalView/s8sAcquisitionClasses.tex}}
+\caption{Proposed acquisition and recording classes, interfaces and association-end multiplicities.}\label{Figure:AcquisitionClasses}
+\end{figure}
+\clearpage
+\small
+\begin{tabularx}{\linewidth}{L{3.9cm}Y}
+\caption{Class Responsibility Register\label{Table:ClassResponsibilities}}\\
+\toprule Class or interface & Responsibility, operations and governing links\\\midrule
+\endfirsthead
+\toprule Class or interface & Responsibility, operations and governing links\\\midrule
+\endhead
+\bottomrule\endlastfoot
+\phantomsection\label{Class:AcquisitionController}AcquisitionController & Coordinates session start/stop, recovery, packet distribution and recording admission. Operations: startAcquisition(), stopAcquisition(), startRecording(), stopRecording(), handleReadError(), acceptPacket(). \RequirementRef{REQ-F-128}, \RequirementRef{REQ-F-129}, \RequirementRef{REQ-F-130}, \RequirementRef{REQ-F-111}, \RequirementRef{REQ-F-112}.\\
+\phantomsection\label{Class:AcquisitionReader}AcquisitionReader (interface) & Defines open(), read(), cancel(), close(); returns a packet or explicit SDK/read outcome. Cancellation completion means no further packet can be delivered. Governs \RequirementRef{REQ-F-103}; platform access remains \hyperref[Question:Q-106]{Q-106}.\\
+\phantomsection\label{Class:FtdiReader}FtdiReader & Implements AcquisitionReader using the platform FTDI SDK path; preserves returned error information without choosing retry policy. \RequirementRef{REQ-F-102}, \RequirementRef{REQ-F-103}; framing remains \hyperref[Question:Q-103]{Q-103}.\\
+\phantomsection\label{Class:RecordingBuffer}RecordingBuffer & Transfers accepted packet values from producer to writer in order. Operations: offer(packet), take(), closeAdmission(), drained(). Closing is serialized with offers; drained includes writer acknowledgement. \RequirementRef{REQ-F-112}, \RequirementRef{REQ-D-101}; \hyperref[Section:RecordingPacketContract]{handoff contract}.\\
+\phantomsection\label{Class:Recorder}Recorder & Opens storage, consumes the recording buffer, tracks the in-flight write, drains and finalizes; reports recording completion or failure. Operations: open(), writeNext(), stopRecording(), finalize(), fail(). \RequirementRef{REQ-F-111}, \RequirementRef{REQ-F-112}, \RequirementRef{REQ-F-113}.\\
+\phantomsection\label{Class:RecordingStorage}RecordingStorage (interface) & Persists packets and context; operations open(), append(packet), finalize(). Returns write/finalization outcomes. Storage artifacts survive Recorder destruction. \RequirementRef{REQ-D-101}, \RequirementRef{REQ-D-102}; physical file format remains \hyperref[Question:Q-127]{Q-127}.\\
+\phantomsection\label{Class:MissionGateway}MissionGateway & Publishes live sample/status products and error health/status with zero associated data via publish(packet), publishReadError(). \RequirementRef{REQ-F-107}, \RequirementRef{REQ-OMS-01}, \RequirementRef{REQ-I-104}; encoding remains \hyperref[Question:Q-114]{Q-114}.\\
+\phantomsection\label{Class:SamplePacket}SamplePacket & Immutable semantic packet value with data, health/status, timestamp and available sequence/counter context. Missing-sample values follow \RequirementRef{REQ-D-103} and \hyperref[Section:RecordingPacketContract]{the packet contract}; binary layout remains open.\\
+\end{tabularx}
+\normalsize
+\paragraph{Multiplicity and ownership.}
+Each controller is associated with one reader and one gateway, and zero or one active Recorder. Each active Recorder is associated with exactly one controller and one storage interface. The only composition is Recorder to one RecordingBuffer: that buffer is created for a recording, is not shared with another Recorder, and is released only after draining or explicit failure disposition. An ordinary association with reader, gateway or storage does not imply creation, deletion or exclusive ownership. Buffer-to-packet association denotes zero or more pending packet values; it does not own the source measurement or the independent live-path copy. The dashed hollow-triangle relationship is interface realization. Lifecycle and concurrency contracts are in \ChapterRef{ProcessView}.

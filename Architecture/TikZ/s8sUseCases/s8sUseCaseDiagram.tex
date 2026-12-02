@@ -1,15 +1,26 @@
-\begin{tikzpicture}[>=Latex]
-\node[draw,align=center,text width=2.6cm] (sensor) at (0,1.3)
-  {Sensor/FTDI hardware};
-\node[draw,ellipse,align=center,text width=3.3cm] (sample) at (4.8,1.3)
-  {\hyperref[UseCase:UC-01]{UC-01\\Receive Qualified Sensor Samples}};
-\node[draw,ellipse,align=center,text width=3.3cm] (status) at (4.8,-1.3)
-  {\hyperref[UseCase:UC-02]{UC-02\\Monitor Sensor Status}};
-\node[draw,dashed,fit=(sample)(status),inner sep=0.35cm,
-  label=above:{Sensor processing subsystem}] {};
-\node[draw,align=center,text width=2.3cm,minimum height=3.2cm] (mission) at (10,0)
-  {Mission application};
-\draw[->] (sensor.east) -- (sample.west);
-\draw[->] (sample.east) -- node[above,pos=0.62]{OMS} (mission.west |- sample.east);
-\draw[->] (status.east) -- node[above,pos=0.62]{OMS} (mission.west |- status.east);
+\begin{tikzpicture}[font=\small,
+ actor/.style={draw,rounded corners,align=center,text width=2.5cm,minimum height=1cm},
+ goal/.style={draw,ellipse,align=center,text width=3.2cm,minimum height=1.1cm}]
+\node[actor] (operator) at (0,0) {\hyperref[Stakeholder:Operator]{Operator}};
+\node[actor] (engineer) at (0,-4) {\hyperref[Stakeholder:Field-Engineer]{Field-Engineer}};
+\node[actor] (sensor) at (0,-8.1) {Sensor/FTDI hardware};
+\node[goal] (start) at (5,0) {\hyperref[Table:UC-07]{Start acquisition}};
+\node[goal] (stop) at (5,-2) {\hyperref[Table:UC-07]{Stop acquisition}};
+\node[goal] (record) at (5,-4) {\hyperref[UseCase:UC-03]{Record a session\\(start / stop recording)}};
+\node[goal] (status) at (5,-6.2) {\hyperref[UseCase:UC-02]{Observe status}};
+\node[goal] (samples) at (5,-8.3) {\hyperref[UseCase:UC-01]{Receive qualified samples}};
+\node[actor] (storage) at (10,-4) {Recording storage};
+\node[actor] (mission) at (10,-7.6) {Mission application\\(OMS consumer)};
+\node[draw,dashed,fit=(start)(stop)(record)(status)(samples),inner sep=0.4cm,
+ label=above:{Sensor processing subsystem}] {};
+\draw (operator.east) -- (start.west);
+\draw (operator.south) -- (0,-2) -- (stop.west);
+\draw (operator.west) -- (-1.9,0) -- (-1.9,-6.2) -- (status.west);
+\draw (engineer.east) -- (record.west);
+\draw (sensor.east) -- (samples.west);
+\draw (record.east) -- (storage.west);
+\draw (status.east) -- (10,-6.2) -- (mission.north);
+\draw (samples.east) -- (mission.west |- samples.east);
+\node[align=center,text width=13cm] at (4.3,-10.7)
+ {Associations show participation, not message order. Start/stop acquisition are the two actor goals in UC-07. Storage and Sensor/FTDI hardware are external supporting systems.};
 \end{tikzpicture}
