@@ -8,6 +8,10 @@ Preserve supplied facts, AI drafting scope, and human-review boundaries.
 \noindent\textbf{Expected result:} A reviewable project record with explicit evidence and gaps.
 
 
+\section{Worker Classes and Concurrent Outputs}
+\noindent\textit{December 7, 2026}.\par
+The user requested separate-thread tasks named with Worker, simultaneous capture and raw/log/recording/OMS outputs, and standard UML concurrency notation. The user clarified that live sensor feed and saved raw-data files are both supported alongside diagnostic recordings. One AI agent applied \hyperref[Skill:AIS-08]{AIS-08}, \hyperref[Skill:AIS-09]{AIS-09}, \hyperref[Skill:AIS-13]{AIS-13} and \hyperref[Skill:AIS-14]{AIS-14} sequentially to the \hyperref[Section:InitialClassModel]{class model}, \hyperref[Section:WorkerThreads]{runtime diagrams}, interfaces and planned checks. Worker thread allocation is a proposed design; raw/log schemas, queue budgets and platform APIs remain \hyperref[Question:Q-134]{Q-134}. Source and build checks are document evidence; product tests remain unexecuted. Correction checks are self-review; independent review remains pending.
+
 \section{Recording Lifecycle Review and Decision Recommendations}
 \noindent\textit{December 7, 2026}.\par
 The user requested an independent review of the UML work, identified as PR~9 at commit \texttt{fab1449}, then requested a new branch with fixes and recommended answers to \hyperref[Question:Q-132]{Q-132} and \hyperref[Question:Q-133]{Q-133}. The review identified premature admission closure on acquisition stop and missing admission closure on write failure. One AI agent prepared the \hyperref[Section:RecordingLifecycle]{lifecycle corrections}, aligned the packet handoff and sequence views, and extended \TestCaseRef{TC-152} and \TestCaseRef{TC-125}. The same agent's correction checks are self-review; independent review of the corrections remains pending. Recommendations are proposals, not human-approved timing or recovery limits. Product verification and stakeholder validation remain pending.

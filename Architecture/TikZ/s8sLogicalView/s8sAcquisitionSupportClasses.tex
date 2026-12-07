@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=4.0cm,inner sep=6pt}]
+\node[cls] (reader) at (0,0) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:AcquisitionReader]{AcquisitionReader}\nodepart{second}+ open() / read()\\+ cancel() / close()};
+\node[cls] (ftdi) at (6.4,0) {\centering\hyperref[Class:FtdiReader]{FtdiReader}\nodepart{second}+ open() / read()\\+ cancel() / close()};
+\node[cls] (source) at (12.8,0) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:PlaybackSource]{PlaybackSource}\nodepart{second}+ open(kind)\\+ validateContext()\\+ readNext() / seek() / close()};
+\node[cls] (storage) at (0,-5) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:RecordingStorage]{RecordingStorage}\nodepart{second}+ open() / append()\\+ finalize()};
+\node[cls] (gateway) at (6.4,-5) {\centering\hyperref[Class:MissionGateway]{MissionGateway}\nodepart{second}+ publish(packet)\\+ publishReadError()};
+\node[cls] (buffer) at (12.8,-5) {\centering\hyperref[Class:RecordingBuffer]{RecordingBuffer}\nodepart{second}specializes \hyperref[Class:ThreadQueue]{ThreadQueue}\\writer acknowledgement\\included in drained()};
+\node[cls] (raw) at (0,-10) {\centering\hyperref[Class:RawFrame]{RawFrame}\nodepart{second}available source bytes\\transport/receive context\\source kind and session ID};
+\node[cls] (packet) at (6.4,-10) {\centering\hyperref[Class:SamplePacket]{SamplePacket}\nodepart{second}data, status, timestamp\\sequence/counter context\\source kind and session ID};
+\draw[dashed,-{Triangle[open,length=3mm]}] (ftdi.west) -- (reader.east);
+\node[align=left,text width=4.5cm] at (12.8,-10) {All classes here are passive.\\Adapters run on their owning Worker thread.\\RecordingBuffer inherits the queue operations.\\Values are immutable.};
+\end{tikzpicture}

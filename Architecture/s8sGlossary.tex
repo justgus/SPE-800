@@ -78,3 +78,7 @@
 \newglossaryentry{recordingbuffer}{name={recording buffer},description={The ordered handoff of accepted packet values from acquisition to the recording writer; the contract is defined in \hyperref[Section:RecordingPacketContract]{Packet and Buffer Contract}}}
 \newglossaryentry{draining}{name={draining},description={The recording phase after admission closes while accepted packets and any in-flight write are saved before finalization}}
 \newglossaryentry{acquisitionsession}{name={acquisition session},description={The host reception lifecycle controlled independently of recording; see \hyperref[Section:AcquisitionLifecycle]{Acquisition Session Lifecycle}}}
+
+\newglossaryentry{worker}{name={Worker},description={A project class whose name contains Worker and whose enabled instance owns a dedicated background thread; drawn with UML active-class double vertical side lines}}
+\newglossaryentry{rawdatafile}{name={raw-data file},description={A persisted capture of available pre-qualification source bytes and transport context, distinct from a diagnostic recording and a diagnostic log; schema and playback compatibility remain open}}
+\newglossaryentry{diagnosticlog}{name={diagnostic log},description={A stream of diagnostic events written by LogWorker independently of raw-data files and diagnostic recordings}}

@@ -10,7 +10,7 @@
 \draw[->] (-2.1,0) -- (stopped.west);
 \draw[->] (stopped.east) -- node[lab,above]{startRecording\\{}[acquisition active]} (opening.west);
 \draw[->] (opening.east) -- node[lab,above]{storageReady /\\open admission} (recording.west);
-\draw[->] (recording.south) -- node[lab,right]{stopRecording or\\readerQuiescent /\\close admission} (draining.north);
+\draw[->] (recording.south) -- node[lab,right]{stopRecording or\\inputDrained /\\close admission} (draining.north);
 \draw[->] (opening.south) -- node[lab,left]{openFailed /\\keep admission closed;\\report failure} (failed.north);
 \draw[->] (draining.west) -- node[lab,above]{write/finalize failed /\\keep admission closed;\\report incomplete} (failed.east);
 \draw[->] (recording.north) -- (12,2.2) -- (6,2.2) -- (3.5,2.2) -- (3.5,-5.3) -- (failed.west);

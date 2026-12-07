@@ -1,23 +1,29 @@
-\begin{tikzpicture}[>=Latex,font=\small,
- lane/.style={draw,align=center,text width=2.8cm,minimum height=1cm},
- note/.style={fill=white,align=center,inner sep=3pt}]
+\begin{tikzpicture}[>=Latex,font=\scriptsize,
+ lane/.style={draw,align=center,text width=2.6cm,minimum height=1cm},
+ note/.style={fill=white,align=center,inner sep=3pt}, async/.style={-{Straight Barb[length=2mm]}}]
 \node[lane] at (0,0) {Operator};
-\node[lane] at (4,0) {\hyperref[Class:AcquisitionController]{Acquisition\\Controller}};
-\node[lane] at (8,0) {\hyperref[Class:AcquisitionReader]{Acquisition\\Reader}};
-\node[lane] at (12,0) {\hyperref[Class:Recorder]{Recorder}};
-\foreach \x in {0,4,8,12} {\draw[dashed] (\x,-0.6) -- (\x,-14.9);}
-\draw[->] (0,-1.6) -- node[above]{stopAcquisition()} (4,-1.6);
-\node[note] at (7,-2.6) {Enter Stopping; disable retries.};
-\draw[->] (4,-3.6) -- node[above]{cancel()} (8,-3.6);
-\node[note,text width=12cm] at (6,-4.8) {Accept any packet completed before cancellation is acknowledged; later callbacks cannot introduce new packets after quiescence.};
-\draw[->,dashed] (8,-6) -- node[above]{readerQuiescent} (4,-6);
-\draw[dotted] (-1.5,-6.7) rectangle (13.5,-10.4);
-\node[note,anchor=north west] at (-1.4,-6.75) {\textbf{opt} [recording Opening, Recording or Draining]};
-\draw[->] (4,-8) -- node[above]{close admission; start or await drain/finalize} (12,-8);
-\node[note] at (7,-9) {\textbf{ref} \hyperref[Figure:RecordingStopSequence]{part C}: await finalization or explicit recording failure};
-\draw[->,dashed] (12,-10) -- node[above]{recordingComplete or recordingFailed} (4,-10);
-\draw[->] (4,-11.2) -- node[above]{close()} (8,-11.2);
-\draw[->,dashed] (8,-12.2) -- node[above]{connection released} (4,-12.2);
-\draw[->,dashed] (4,-13.3) -- node[above]{acquisitionStopped(outcome)} (0,-13.3);
-\node[note,text width=13cm] at (6,-14.5) {Requested stop ends Idle. Recovery exhaustion uses the same shutdown collaboration and ends Faulted. Sensor hardware itself is not commanded to stop by this model.};
+\node[lane] at (3.8,0) {\hyperref[Class:AcquisitionWorker]{AcquisitionWorker}};
+\node[lane] at (7.6,0) {\hyperref[Class:AcquisitionReader]{AcquisitionReader}};
+\node[lane] at (11.4,0) {\hyperref[Class:ProcessingWorker]{ProcessingWorker}};
+\node[lane] at (15.2,0) {\hyperref[Class:RecordingWorker]{RecordingWorker}};
+\foreach \x in {0,3.8,7.6,11.4,15.2} {\draw[dashed] (\x,-0.6) -- (\x,-18.8);}
+\draw[async] (0,-1.5) -- node[above]{stopAcquisition()} (3.8,-1.5);
+\node[note] at (7.6,-2.5) {Enter Stopping; disable retries; keep admission for final frames.};
+\draw[->] (3.8,-3.5) -- node[above]{cancel()} (7.6,-3.5);
+\draw[->,dashed] (7.6,-4.5) -- node[above]{readerQuiescent} (3.8,-4.5);
+\draw[async] (3.8,-5.8) -- node[above]{end-of-live-input barrier after final frame} (11.4,-5.8);
+\node[note,text width=16cm] at (7.6,-7) {ProcessingWorker consumes all earlier accepted frames. Reader quiescence alone does not mean processing or recording is drained.};
+\draw[async] (11.4,-8.2) -- node[above]{inputDrained} (3.8,-8.2);
+\draw (-1.5,-9) rectangle (16.7,-12.6);
+\node[note,anchor=north west] at (-1.4,-9.05) {\textbf{opt} [recording Opening, Recording or Draining]};
+\draw[async] (11.4,-10.3) -- node[above]{close admission; drain or await} (15.2,-10.3);
+\draw (-1.2,-10.8) rectangle (16.4,-11.8);
+\node[note,anchor=north west] at (-1.1,-10.85) {\textbf{ref}};
+\node[note] at (7.6,-11.4) {\hyperref[Figure:RecordingStopSequence]{part C}: completion or explicit failure};
+\draw[async] (15.2,-12.2) -- node[above]{recording outcome} (3.8,-12.2);
+\draw[->] (3.8,-13.6) -- node[above]{close()} (7.6,-13.6);
+\draw[->,dashed] (7.6,-14.6) -- node[above]{connection released} (3.8,-14.6);
+\node[note,text width=16cm] at (7.6,-15.8) {Await enabled raw/log output shutdown and approved OMS stop disposition; join other Worker threads. AcquisitionWorker then posts its outcome and terminates; the lifecycle owner reaps it. Disabled or already completed roles need no new stop.};
+\draw[async] (3.8,-17.2) -- node[above]{acquisitionStopped(outcome)} (0,-17.2);
+\node[note,text width=16cm] at (7.6,-18.4) {Requested stop ends Idle; recovery exhaustion ends Faulted. Recording-only stop leaves acquisition active.};
 \end{tikzpicture}

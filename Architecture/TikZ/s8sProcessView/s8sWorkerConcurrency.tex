@@ -1,0 +1,24 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ action/.style={draw,rounded corners,align=center,text width=2.8cm,minimum height=4.0cm},
+ lab/.style={fill=white,align=center,inner sep=3pt}]
+\fill (10.5,2.4) circle (0.09);
+\node[draw,rounded corners,lab] (configure) at (10.5,1.6) {Configure sources, queues and enabled outputs};
+\draw[->] (10.5,2.3) -- (configure.north);
+\fill (-1.5,0.6) rectangle (22.5,0.75);
+\draw[->] (configure.south) -- (10.5,0.75);
+\node[action] (a) at (0,-2.8) {\hyperref[Class:AcquisitionWorker]{Acquisition\\Worker}\\[8pt]Sensor reads\\Retry/cancel\\Offer live/raw values\\[8pt]Quiesce reader; coordinate shutdown};
+\node[action] (p) at (3.5,-2.8) {\hyperref[Class:ProcessingWorker]{Processing\\Worker}\\[8pt]Select source\\Decode/qualify\\Offer outputs\\[8pt]End after input barrier};
+\node[action] (r) at (7,-2.8) {\hyperref[Class:RawDataStorageWorker]{RawData\\StorageWorker}\\[8pt]Consume raw queue\\Write raw data\\[8pt]Drain/close or explicit failure};
+\node[action] (c) at (10.5,-2.8) {\hyperref[Class:RecordingWorker]{Recording\\Worker}\\[8pt]Consume packets\\Write recording\\[8pt]Drain/finalize or explicit failure};
+\node[action] (l) at (14,-2.8) {\hyperref[Class:LogWorker]{LogWorker}\\[8pt]Consume diagnostics\\Write/rotate logs\\[8pt]Drain/close or explicit failure};
+\node[action] (o) at (17.5,-2.8) {\hyperref[Class:OmsWorker]{OmsWorker}\\[8pt]Consume products\\Publish via gateway\\[8pt]Approved stop/failure outcome};
+\node[action] (b) at (21,-2.8) {\hyperref[Class:PlaybackWorker]{Playback\\Worker}\\[8pt]Read raw file or recording\\Schedule file events\\[8pt]End on EOF, stop or failure};
+\foreach \x/\n in {0/a,3.5/p,7/r,10.5/c,14/l,17.5/o,21/b} {
+ \draw[->] (\x,0.6) -- (\n.north);
+ \draw[->] (\n.south) -- (\x,-6.0);
+}
+\fill (-1.5,-6.15) rectangle (22.5,-6.0);
+\draw[->] (10.5,-6.15) -- (10.5,-7.0);
+\draw (10.5,-7.15) circle (0.15);\fill (10.5,-7.15) circle (0.09);
+\node[lab,text width=23cm] at (10.5,-8.2) {Fork/join bars express concurrent lifetimes, not a per-sample synchronization barrier. Each enabled Worker runs its loop until its own explicit shutdown outcome. Disabled roles skip work and complete their branch. Session stop coordinates upstream barriers before downstream draining and thread join.};
+\end{tikzpicture}

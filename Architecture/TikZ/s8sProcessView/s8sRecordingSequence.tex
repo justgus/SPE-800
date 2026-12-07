@@ -1,32 +1,35 @@
 \begin{tikzpicture}[>=Latex,font=\scriptsize,
- lane/.style={draw,align=center,text width=2.3cm,minimum height=1cm},
- note/.style={fill=white,align=center,inner sep=3pt}]
+ lane/.style={draw,align=center,text width=2.4cm,minimum height=1cm},
+ note/.style={fill=white,align=center,inner sep=3pt}, async/.style={-{Straight Barb[length=2mm]}}]
 \node[lane] at (0,0) {Operator /\\Field-Engineer};
-\node[lane] at (3.3,0) {\hyperref[Class:AcquisitionController]{Acquisition\\Controller}};
-\node[lane] at (6.6,0) {\hyperref[Class:AcquisitionReader]{Acquisition\\Reader}};
-\node[lane] at (9.9,0) {\hyperref[Class:RecordingBuffer]{Recording\\Buffer}};
-\node[lane] at (13.2,0) {\hyperref[Class:Recorder]{Recorder}};
-\node[lane] at (16.5,0) {\hyperref[Class:RecordingStorage]{Recording\\Storage}};
-\foreach \x in {0,3.3,6.6,9.9,13.2,16.5} {\draw[dashed] (\x,-0.6) -- (\x,-18);}
-\draw[->] (0,-1.5) -- node[above]{startAcquisition()} (3.3,-1.5);
-\draw[->] (3.3,-2.5) -- node[above]{open()} (6.6,-2.5);
-\draw[->,dashed] (6.6,-3.5) -- node[above]{readerReady} (3.3,-3.5);
-\draw[->] (0,-4.5) -- node[above]{startRecording()} (3.3,-4.5);
-\draw[->] (3.3,-5.4) -- node[above]{open recording} (13.2,-5.4);
-\draw[->] (13.2,-6.3) -- node[above]{open(context)} (16.5,-6.3);
-\draw[->,dashed] (16.5,-7.2) -- node[above]{ready} (13.2,-7.2);
-\draw[->] (13.2,-8.1) -- node[above]{enable admission} (9.9,-8.1);
-\draw (-1.3,-9.1) rectangle (17.9,-17.5);
-\node[note,anchor=north west] at (-1.25,-9.15) {\textbf{par} concurrent producer and writer};
-\node[note] at (8.2,-10.1) {\textbf{loop} representative reads while acquisition active; SDK error: part B};
-\draw[->] (3.3,-11) -- node[above]{read()} (6.6,-11);
-\draw[->,dashed] (6.6,-11.9) -- node[above]{packet from hardware} (3.3,-11.9);
-\draw[->] (3.3,-12.8) -- node[above]{offer(packet) [admission open]} (9.9,-12.8);
-\node[note] at (7.8,-13.7) {Enqueue accepts recording copy; live packet also goes to MissionGateway.};
-\draw[dashed] (-1.3,-14.3) -- (17.9,-14.3);
-\node[note,anchor=west] at (-1.1,-14.9) {\textbf{loop} writer while queued};
-\draw[->] (13.2,-15.5) -- node[above]{take()} (9.9,-15.5);
-\draw[->,dashed] (9.9,-16.2) -- node[above]{packet; writer now responsible} (13.2,-16.2);
-\draw[->] (13.2,-17) -- node[above]{append(packet)} (16.5,-17);
-\node[note,text width=17cm] at (8.2,-18.6) {Each append requires a success/failure outcome; writer retains the packet until that outcome. Stop and storage-failure alternatives continue in \hyperref[Figure:RecordingStopSequence]{part C}.};
+\node[lane] at (3.4,0) {\hyperref[Class:AcquisitionWorker]{AcquisitionWorker}};
+\node[lane] at (6.8,0) {\hyperref[Class:ProcessingWorker]{ProcessingWorker}};
+\node[lane] at (10.2,0) {\hyperref[Class:RecordingBuffer]{RecordingBuffer}};
+\node[lane] at (13.6,0) {\hyperref[Class:RecordingWorker]{RecordingWorker}};
+\node[lane] at (17,0) {\hyperref[Class:RecordingStorage]{RecordingStorage}};
+\foreach \x in {0,3.4,6.8,10.2,13.6,17} {\draw[dashed] (\x,-0.6) -- (\x,-19);}
+\draw[async] (0,-1.5) -- node[above]{startAcquisition()} (3.4,-1.5);
+\node[note,text width=17cm] at (8.5,-2.5) {AcquisitionWorker opens its passive reader and establishes readiness on its own thread.};
+\draw[async] (0,-3.5) -- node[above,pos=0.35]{startRecording() via lifecycle policy} (13.6,-3.5);
+\draw[->] (13.6,-4.5) -- node[above]{open(context)} (17,-4.5);
+\draw[->,dashed] (17,-5.4) -- node[above]{ready} (13.6,-5.4);
+\draw[->] (13.6,-6.3) -- node[above]{enable admission} (10.2,-6.3);
+\draw (-1.4,-7.2) rectangle (18.4,-18.6);
+\node[note,anchor=north west] at (-1.3,-7.25) {\textbf{par} independent Worker threads};
+\draw (-1.1,-7.85) rectangle (18.1,-10.5);
+\node[note,anchor=north west] at (-1,-7.9) {\textbf{loop} [acquisition active]};
+\draw[async] (3.4,-9.2) -- node[above]{RawFrame via input queue} (6.8,-9.2);
+\node[note] at (8.5,-10.1) {Independent raw-storage and diagnostic offers; reader error: part B.};
+\draw[dashed] (-1.4,-10.8) -- (18.4,-10.8);
+\draw (-1.1,-11.2) rectangle (18.1,-13.9);
+\node[note,anchor=north west] at (-1,-11.25) {\textbf{loop} [admitted input remains]};
+\draw[->] (6.8,-12.5) -- node[above]{offer(packet)} (10.2,-12.5);
+\node[note] at (8.5,-13.4) {Decode/qualify on ProcessingWorker; independent OMS and log queue offers.};
+\draw[dashed] (-1.4,-14.2) -- (18.4,-14.2);
+\draw (-1.1,-14.6) rectangle (18.1,-18.3);
+\node[note,anchor=north west] at (-1,-14.65) {\textbf{loop} [recording packets queued]};
+\draw[->] (13.6,-15.9) -- node[above]{take()} (10.2,-15.9);
+\draw[->,dashed] (10.2,-16.7) -- node[above]{packet} (13.6,-16.7);
+\draw[->] (13.6,-17.6) -- node[above]{append(packet)} (17,-17.6);
+\node[note,text width=18cm] at (8.5,-20) {Open arrowhead: asynchronous message through a bounded queue. Filled arrowhead: synchronous call on a passive object. Writer retains each packet until its write outcome. Stop/failure continues in \hyperref[Figure:RecordingStopSequence]{part C}.};
 \end{tikzpicture}

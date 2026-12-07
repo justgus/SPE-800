@@ -260,6 +260,9 @@ Open decisions & \hyperref[Question:Q-128]{Q-128}, \hyperref[Question:Q-131]{Q-1
 \end{tabularx}
 \normalsize
 
+\paragraph{Saved raw-data file extension.}
+The user-confirmed input modes in \hyperref[Section:WorkerScope]{Worker Scope and Open Contracts} extend compatibility checking to saved raw-data files through \hyperref[Class:PlaybackSource]{PlaybackSource}. The raw schema, available capture context and incomplete-file disposition require \hyperref[Question:Q-134]{Q-134}; a raw file does not automatically contain the diagnostic recording's initial processing state. Live sensor input continues under \UseCaseRef{UC-01} and does not pass through file compatibility checking.
+
 \section{Replay a Diagnostic Session}
 \par\medskip
 \small
@@ -283,7 +286,7 @@ Preconditions & The recording has passed the compatibility gate; input boundary,
 Trigger & The Acquisition-Developer requests playback of a compatible recording.\\
 Main flow & 1. Start playback without Sensor/FTDI hardware and establish the approved initial processing state before admitting the first event. 2. The subsystem admits recorded events in their defined order and timing. 3. The processing path produces results. 4. The consumer and engineer receive explicitly identified replay outputs at the selected endpoint. 5. At end of recording, completion is reported.\\
 Success outcome & The developer can investigate the captured software behavior and the Mission-Integrator can distinguish recorded measurements from current live measurements.\\
-Alternate flow & Recorded gaps and disconnect events are replayed as defined by the captured event schema; playback can be inspected through \UseCaseRef{UC-06}.\\
+Alternate flow & Select a compatible saved raw-data file instead of a diagnostic recording through \hyperref[Class:PlaybackSource]{PlaybackSource}; decode and qualify its captured inputs at the approved boundary. Required timing and initial state must be available or receive an explicit unsupported disposition. Recorded gaps and disconnect events follow the captured schema. File playback can be inspected through \UseCaseRef{UC-06}; live-feed presentation remains \UseCaseRef{UC-01}.\\
 Exceptions & Unavailable initial processing state receives the approved disposition without admitting recorded input. Read, processing or delivery failure follows the defined lifecycle/routing disposition. Missing endpoint selection does not silently select a mission endpoint.\\
 Postconditions & The last processed position and completion/failure state are available; outputs have followed the approved replay-identification and routing rules.\\
 Open decisions & \hyperref[Question:Q-129]{Q-129}, \hyperref[Question:Q-131]{Q-131}. Other applicable contracts are linked from each requirement.\\
