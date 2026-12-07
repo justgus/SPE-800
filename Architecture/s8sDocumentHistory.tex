@@ -11,6 +11,9 @@ starting point for project facts, open questions, and stable trace links.
 
 Template lineage is archived in \path|s8sTemplateHistory.tex|.
 
+\paragraph{December 7, 2026: Recording Lifecycle Review Corrections}
+At the user's request, corrected the \hyperref[Section:RecordingLifecycle]{recording lifecycle} so acquisition shutdown waits for reader quiescence before closing an active recording's admission, while recording-only stop closes admission immediately. Made failure admission closure and unsaved/uncertain packet disposition explicit in \hyperref[Section:RecordingPacketContract]{the packet contract} and Figure~\ref{Figure:RecordingStopSequence}; clarified awaiting an already Draining recording in Figure~\ref{Figure:AcquisitionStopSequence}. Extended planned \TestCaseRef{TC-152} and \TestCaseRef{TC-125}. Added proposed answers under \hyperref[Question:Q-132]{Q-132} and \hyperref[Question:Q-133]{Q-133}; both decisions remain Open/TBD pending human disposition. No product test result or acceptance is asserted.
+
 \paragraph{December 1, 2026: Acquisition and Recording UML Models}
 The user confirmed \hyperref[Section:AcquisitionRecordingPolicy]{independent recording stop/drain, automatic SDK recovery, error health with zero data, expected-sample error timestamps and explicit storage failure}. Added \UseCaseRef{UC-07}, \RequirementRef{REQ-F-128}, \RequirementRef{REQ-F-129}, \RequirementRef{REQ-F-130}, \RequirementRef{REQ-I-104} and reciprocal planned evidence. Added the \hyperref[Section:InitialClassModel]{initial class model}, linked responsibility entries, \hyperref[Section:RecordingInteraction]{recording sequence}, \hyperref[Section:AcquisitionLifecycle]{acquisition lifecycle} and \hyperref[Section:RecordingLifecycle]{recording lifecycle}. Retained \hyperref[Question:Q-132]{expected timing} and \hyperref[Question:Q-133]{recovery limits} as explicit Open/TBD questions. Product verification and stakeholder validation remain Pending.
 

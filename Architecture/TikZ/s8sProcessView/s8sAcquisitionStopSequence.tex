@@ -12,8 +12,8 @@
 \node[note,text width=12cm] at (6,-4.8) {Accept any packet completed before cancellation is acknowledged; later callbacks cannot introduce new packets after quiescence.};
 \draw[->,dashed] (8,-6) -- node[above]{readerQuiescent} (4,-6);
 \draw[dotted] (-1.5,-6.7) rectangle (13.5,-10.4);
-\node[note,anchor=north west] at (-1.4,-6.75) {\textbf{opt} [recording active or opening]};
-\draw[->] (4,-8) -- node[above]{close admission; drain/finalize} (12,-8);
+\node[note,anchor=north west] at (-1.4,-6.75) {\textbf{opt} [recording Opening, Recording or Draining]};
+\draw[->] (4,-8) -- node[above]{close admission; start or await drain/finalize} (12,-8);
 \node[note] at (7,-9) {\textbf{ref} \hyperref[Figure:RecordingStopSequence]{part C}: await finalization or explicit recording failure};
 \draw[->,dashed] (12,-10) -- node[above]{recordingComplete or recordingFailed} (4,-10);
 \draw[->] (4,-11.2) -- node[above]{close()} (8,-11.2);
