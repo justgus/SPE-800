@@ -11,6 +11,9 @@ starting point for project facts, open questions, and stable trace links.
 
 Template lineage is archived in \path|s8sTemplateHistory.tex|.
 
+\paragraph{December 7, 2026: Logical Context, Data Flow and Class Relationships}
+Added the requested \hyperref[Section:LogicalContextDataFlow]{subsystem context and data-flow diagrams}. Completed the \hyperref[Figure:OutputTypeRelationships]{output class relationships}, linked reader ownership and raw-frame/sample-packet dependencies, and completed the \hyperref[Table:ClassResponsibilities]{class responsibility register} for types already shown in the class sources. Existing queue, schema, capture-boundary and timing decisions remain open. This is a documentation candidate, not implementation or product verification evidence.
+
 \paragraph{December 7, 2026: Worker Thread and Input/Output Model}
 Added the user-requested \hyperref[Section:InitialClassModel]{Worker class allocation}, passive class diagram and \hyperref[Figure:WorkerConcurrency]{concurrent Worker lifetimes}. Added \hyperref[Section:WorkerHandoff]{live/raw-file/recording source selection and independent output queues}, updated recording/error/shutdown sequences with asynchronous messages and a processing-drain barrier, and preserved recording failure admission closure. Updated the class responsibilities, \hyperref[Section:WorkerQueueContracts]{interface contracts}, development/implementation views and planned \TestCaseRef{TC-130}, \TestCaseRef{TC-147}, \TestCaseRef{TC-152} and \TestCaseRef{TC-142}. Recorded \hyperref[Question:Q-134]{remaining queue/raw/log contracts} without selecting numerical budgets or claiming implementation evidence.
 

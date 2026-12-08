@@ -8,6 +8,10 @@ Preserve supplied facts, AI drafting scope, and human-review boundaries.
 \noindent\textbf{Expected result:} A reviewable project record with explicit evidence and gaps.
 
 
+\section{Chapter 10 Context, Data Flow and Relationships}
+\noindent\textit{December 7, 2026}.\par
+The user requested a context diagram and data-flow diagram in Chapter 10 and explicit relationships among readers, Workers, queues, raw frames, sample packets and outputs in the class model. One AI agent applied \hyperref[Skill:AIS-08]{AIS-08}, \hyperref[Skill:AIS-13]{AIS-13} and \hyperref[Skill:AIS-14]{AIS-14} sequentially, preserving Figures~\ref{Figure:AcquisitionClasses} and~\ref{Figure:AcquisitionSupportClasses} and adding \hyperref[Figure:OutputTypeRelationships]{the output class view} and \hyperref[Section:LogicalContextDataFlow]{context/data flow}. The model retains the existing source-selection and independent output contracts. Checks are document self-review; human technical acceptance and product evidence remain pending.
+
 \section{Worker Classes and Concurrent Outputs}
 \noindent\textit{December 7, 2026}.\par
 The user requested separate-thread tasks named with Worker, simultaneous capture and raw/log/recording/OMS outputs, and standard UML concurrency notation. The user clarified that live sensor feed and saved raw-data files are both supported alongside diagnostic recordings. One AI agent applied \hyperref[Skill:AIS-08]{AIS-08}, \hyperref[Skill:AIS-09]{AIS-09}, \hyperref[Skill:AIS-13]{AIS-13} and \hyperref[Skill:AIS-14]{AIS-14} sequentially to the \hyperref[Section:InitialClassModel]{class model}, \hyperref[Section:WorkerThreads]{runtime diagrams}, interfaces and planned checks. Worker thread allocation is a proposed design; raw/log schemas, queue budgets and platform APIs remain \hyperref[Question:Q-134]{Q-134}. Source and build checks are document evidence; product tests remain unexecuted. Correction checks are self-review; independent review remains pending.

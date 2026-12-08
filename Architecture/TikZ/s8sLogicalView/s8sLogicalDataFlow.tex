@@ -1,0 +1,36 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw,align=center,text width=3.2cm,minimum height=1.2cm,inner sep=5pt},
+ queue/.style={box,text width=3.5cm,fill=black!5},
+ lab/.style={fill=white,align=center,font=\scriptsize,inner sep=3pt}]
+\node[box] (sensor) at (0,0) {Sensor/FTDI hardware};
+\node[box] (capture) at (0,-3) {\hyperref[Class:AcquisitionWorker]{AcquisitionWorker}\\owns \hyperref[Class:AcquisitionReader]{AcquisitionReader}};
+\node[queue] (pq) at (5,-3) {Processing input\\\hyperref[Class:ThreadQueue]{ThreadQueue}\\\textless\hyperref[Class:InputEvent]{InputEvent}\textgreater};
+\node[box] (process) at (10,-3) {\hyperref[Class:ProcessingWorker]{ProcessingWorker}\\decode / qualify};
+\node[box] (ui) at (15,-3) {Platform UI\\posted immutable updates};
+\node[box] (file) at (5,0) {Selected raw-data file /\\diagnostic recording};
+\node[box] (play) at (10,0) {\hyperref[Class:PlaybackWorker]{PlaybackWorker}\\owns \hyperref[Class:PlaybackSource]{PlaybackSource}};
+\node[queue] (rq) at (0,-6.5) {Raw-storage input\\\hyperref[Class:ThreadQueue]{ThreadQueue}\\\textless\hyperref[Class:RawFrame]{RawFrame}\textgreater};
+\node[queue] (bq) at (5,-6.5) {Recording input\\\hyperref[Class:RecordingBuffer]{RecordingBuffer}\\\hyperref[Class:SamplePacket]{SamplePacket} copies};
+\node[queue] (oq) at (10,-6.5) {OMS input\\\hyperref[Class:ThreadQueue]{ThreadQueue}\\\textless\hyperref[Class:SamplePacket]{SamplePacket}\textgreater};
+\node[queue] (lq) at (15,-6.5) {Log input\\\hyperref[Class:ThreadQueue]{ThreadQueue}\\\textless\hyperref[Class:DiagnosticEvent]{DiagnosticEvent}\textgreater};
+\node[box] (raw) at (0,-10) {\hyperref[Class:RawDataStorageWorker]{RawData\\StorageWorker}\\writes raw-data file};
+\node[box] (rec) at (5,-10) {\hyperref[Class:RecordingWorker]{RecordingWorker}\\\hyperref[Class:RecordingStorage]{RecordingStorage}\\writes diagnostic recording};
+\node[box] (oms) at (10,-10) {\hyperref[Class:OmsWorker]{OmsWorker}\\\hyperref[Class:MissionGateway]{MissionGateway}\\to Mission application};
+\node[box] (log) at (15,-10) {\hyperref[Class:LogWorker]{LogWorker}\\writes diagnostic log};
+\draw[->] (sensor.south) -- node[lab,right]{bytes / outcomes} (capture.north);
+\draw[->] (file.east) -- node[lab,above]{file observations} (play.west);
+\draw[->] (play.south) -- (10,-1.5) -- (5,-1.5) -- node[lab,left]{file InputEvent} (pq.north);
+\draw[->] (capture.east) -- node[lab,above,text width=1.3cm]{live InputEvent} (pq.west);
+\draw[->] (pq.east) -- node[lab,above]{selected input} (process.west);
+\draw[->] (process.east) -- node[lab,above,text width=1.3cm]{sample / status} (ui.west);
+\draw[->] (capture.south) -- node[lab,right]{RawFrame copy} (rq.north);
+\draw[->] (process.south) -- (10,-4.7) -- (5,-4.7) -- node[lab,left]{SamplePacket copy} (bq.north);
+\draw[->] (10,-4.7) -- node[lab,right]{SamplePacket copy} (oq.north);
+\node[box,dashed,text width=3.2cm] (events) at (15,0) {Worker diagnostic\\event producers};
+\draw[->] (events.east) -- (17.5,0) -- (17.5,-5) -- (15,-5) -- node[lab,right]{DiagnosticEvent} (lq.north);
+\draw[->] (rq.south) -- node[lab,right]{take} (raw.north);
+\draw[->] (bq.south) -- node[lab,right]{take / acknowledge} (rec.north);
+\draw[->] (oq.south) -- node[lab,right]{take} (oms.north);
+\draw[->] (lq.south) -- node[lab,right]{take} (log.north);
+\node[align=center,text width=18cm,font=\scriptsize] at (7.5,-12) {Shaded boxes: separate bounded queues owned by their consumers. Arrows: data admission or consumption, not completed sink I/O. Each enabled output gets its own copy/reference. Control, cancellation and barrier acknowledgements follow the linked runtime contracts. LogWorker does not enqueue its own sink failure.};
+\end{tikzpicture}

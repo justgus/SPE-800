@@ -18,7 +18,7 @@
 \draw[dashed,-{Triangle[open,length=3mm]}] (ftdi.east) -- (reader.west);
 \draw[comp] (capture.west) -- node[lab,above,pos=.1]{1} node[lab,above,pos=.9]{1} (reader.east);
 \draw[comp] (capture.east) -- node[lab,above,pos=.1]{1} node[lab,above,pos=.9]{1} (policy.west);
-\draw[dep] (reader.south) -- node[lab,left]{returns} (raw.north);
+\draw[dep] (reader.south) -- node[lab,left,pos=.85]{returns} (raw.north);
 \draw[dep] (capture.south west) |- (11,-2.5) -- (9.4,-2.5) |- (raw.north east);
 \node[lab] at (11.2,-2.5) {publishes raw input};
 \draw[dep] (capture.south) -- node[lab,right]{creates envelope} (event.north);
@@ -29,7 +29,7 @@
 \draw[dep] (play.east) -- (3.5,-12) -- (3.5,-8.7) -- (10.5,-8.7) -- (10.5,-6) -- (event.west);
 \node[lab] at (5.8,-8.7) {publishes file input};
 \draw (event.south west) |- (11,-8.0) -- (7,-8.0) -- node[lab,left,pos=.8]{0..1 raw} (raw.south);
-\draw (event.south) -- node[lab,right]{0..1 sample} (packet.north);
+\draw (event.south) -- node[lab,right,pos=.8]{0..1 sample} (packet.north);
 \draw (event.south west) |- (11.5,-7.7) -- (11.5,-9.5) -- (7,-9.5) -- node[lab,left,pos=.8]{0..1 diagnostic} (diagnostic.north);
 \draw[dep] (process.south) -- (21,-9) -- (14,-9) -- (packet.north);
 \node[lab] at (18.8,-9) {produces / requalifies};

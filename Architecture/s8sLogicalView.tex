@@ -40,15 +40,36 @@ The user requested separate threads for capture and concurrent outputs on Decemb
 The allocation separates blocking sensor reads, qualification, file reads, raw writes, recording writes, logs and OMS calls. A single event loop doing all I/O was rejected because one blocked sink would stall capture. A shared worker pool remains an implementation alternative for later evaluation, but does not express the requested independent thread ownership. The drivers are \UserStoryRef{US-02}, \UserStoryRef{US-05}, \UserStoryRef{US-06}, \UserStoryRef{US-09}, \RequirementRef{REQ-Q-105} and the user-confirmed scope in \hyperref[Section:WorkerScope]{Worker Scope and Open Contracts}. No application implementation or throughput result is asserted.
 \begin{figure}[!htbp]\centering
 \resizebox{0.98\linewidth}{!}{\input{TikZ/s8sLogicalView/s8sAcquisitionClasses.tex}}
-\caption{Worker class diagram: active classes identify separate threads; associations identify queued data and control relationships.}\label{Figure:AcquisitionClasses}
+\caption{Worker class diagram: concrete active classes inherit the abstract thread lifecycle.}\label{Figure:AcquisitionClasses}
 \end{figure}
 \clearpage
-Figure~\ref{Figure:AcquisitionSupportClasses} expands the passive adapters, queue and value contracts. Class names in both diagrams link to \hyperref[Table:ClassResponsibilities]{their responsibility entries}. Operations are design contracts, not a complete C++ API. Relationships are structural; the asynchronous message arrows and concurrent lifetimes are shown in \ChapterRef{ProcessView}.
+Figure~\ref{Figure:AcquisitionSupportClasses} expands the source adapters and value contracts. Class names in the class diagrams link to \hyperref[Table:ClassResponsibilities]{their responsibility entries}. Operations are design contracts, not a complete C++ API. Relationships are structural; the asynchronous message arrows and concurrent lifetimes are shown in \ChapterRef{ProcessView}.
 \begin{figure}[!htbp]\centering
 \resizebox{0.98\linewidth}{!}{\input{TikZ/s8sLogicalView/s8sAcquisitionSupportClasses.tex}}
-\caption{Passive source adapters, output adapters, recording buffer and immutable values used by the Worker classes.}\label{Figure:AcquisitionSupportClasses}
+\caption{Source class relationships: reader ownership, raw-frame production, input envelopes and processing.}\label{Figure:AcquisitionSupportClasses}
 \end{figure}
 \clearpage
+Figure~\ref{Figure:OutputTypeRelationships} completes the class model with output Workers, consumer-owned queues and writer adapters. Each queue association denotes a distinct instance. In Figure~\ref{Figure:AcquisitionSupportClasses}, \hyperref[Class:AcquisitionWorker]{AcquisitionWorker} owns one \hyperref[Class:AcquisitionReader]{AcquisitionReader}, which returns a \hyperref[Class:RawFrame]{RawFrame}. The Worker wraps input in an \hyperref[Class:InputEvent]{InputEvent}; \hyperref[Class:ProcessingWorker]{ProcessingWorker} decodes and qualifies it into a \hyperref[Class:SamplePacket]{SamplePacket} for independently queued outputs.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sLogicalView/s8sOutputTypeRelationships.tex}}
+\caption{Output class relationships: separate consumer-owned queues, packet consumers and passive writer adapters.}\label{Figure:OutputTypeRelationships}
+\end{figure}
+\clearpage
+\section{Subsystem Context and Data Flow}
+\label{Section:LogicalContextDataFlow}\index{data flow diagram}\index{context diagram}
+Figure~\ref{Figure:LogicalSubsystemContext} places the sensor processing subsystem within the control app. Hardware, the platform UI, persisted artifacts and the Mission application are outside this logical subsystem boundary; the hardware and UI remain inside the broader system boundary in Figure~\ref{Figure:SensorContext}. This refines \ArchitectureRef{ARC-103}, \ArchitectureRef{ARC-104} and \ArchitectureRef{ARC-106}. Host acquisition commands do not imply an unspecified hardware command.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sLogicalView/s8sLogicalSubsystemContext.tex}}
+\caption{Context of the sensor processing subsystem: external sources, controls and output destinations.}\label{Figure:LogicalSubsystemContext}
+\end{figure}
+\clearpage
+Figure~\ref{Figure:LogicalDataFlow} decomposes that boundary into Worker responsibilities and typed handoffs. Arrows show data direction, not UML inheritance, synchronous calls or a timing guarantee. Live input and file playback select one processing source per session. Separate output queues preserve broadcast delivery; replay does not automatically feed raw storage or a new recording. The authoritative admission, drain and source-generation rules remain in \hyperref[Section:WorkerHandoff]{Source Selection and Independent Output Handoff}; queue capacities, saturation policy and raw/log schemas remain \hyperref[Question:Q-134]{Q-134}, and the diagnostic capture boundary remains \hyperref[Question:Q-127]{Q-127}.
+\begin{figure}[!htbp]\centering
+\resizebox{0.98\linewidth}{!}{\input{TikZ/s8sLogicalView/s8sLogicalDataFlow.tex}}
+\caption{Data flow through source readers, processing and independent queued outputs; diagnostic recording content remains subject to its approved capture boundary.}\label{Figure:LogicalDataFlow}
+\end{figure}
+\clearpage
+\section{Class Responsibilities and Queue Contracts}
 \small
 \begin{tabularx}{\linewidth}{L{4.1cm}Y}
 \caption{Class Responsibility Register\label{Table:ClassResponsibilities}}\\
@@ -57,6 +78,9 @@ Figure~\ref{Figure:AcquisitionSupportClasses} expands the passive adapters, queu
 \toprule Class or interface & Thread ownership, operations and governing links\\\midrule
 \endhead
 \bottomrule\endlastfoot
+\phantomsection\label{Class:WorkerThread}WorkerThread & Abstract lifecycle contract shared by the seven concrete Workers: start(), requestStop(), join(), virtual destruction and protected abstract run(). It does not add another running thread. See Figure~\ref{Figure:AcquisitionClasses}.\\
+\phantomsection\label{Class:InputEvent}InputEvent & Immutable processing-input envelope carrying one raw frame, recorded sample observation, diagnostic observation or ordered input barrier, with source kind and session identity. Recorded results remain comparison evidence; replay admits only observations at its approved capture boundary. See \hyperref[Section:WorkerHandoff]{source selection and handoff} and \hyperref[Question:Q-127]{Q-127}. No binary layout is selected.\\
+\phantomsection\label{Class:DiagnosticEvent}DiagnosticEvent & Immutable diagnostic observation with code, severity, observed time and available source/session context, offered to the log queue. Schema and severity policy remain \hyperref[Question:Q-134]{Q-134}; observed time does not substitute for a missing sample's expected timestamp.\\
 \phantomsection\label{Class:AcquisitionWorker}AcquisitionWorker & Active capture thread. Owns the reader and executes the controller policy; opens, reads, retries, cancels and closes the sensor path. Offers raw frames independently to processing and raw storage; reports diagnostic events to logs. Operations: run(), requestStop(). No sink I/O or UI work runs here. \RequirementRef{REQ-F-103}, \RequirementRef{REQ-F-128}, \RequirementRef{REQ-F-129}, \RequirementRef{REQ-F-130}.\\
 \phantomsection\label{Class:ProcessingWorker}ProcessingWorker & Active processing thread. Selects one input mode per session, decodes raw frames, qualifies measurements, and independently offers sample/status products to recording and OMS queues. Owns qualification state and processes input barriers before acknowledging them. Operations: acceptInput(), selectSource(), run(). \RequirementRef{REQ-F-106}, \RequirementRef{REQ-F-107}, \RequirementRef{REQ-D-104}; \hyperref[Section:WorkerHandoff]{source and handoff contract}.\\
 \phantomsection\label{Class:RawDataStorageWorker}RawDataStorageWorker & Active raw-file writer thread. Saves available source bytes/frames and transport context before qualification; raw storage is distinct from a diagnostic recording. Operations: appendRaw(), drainAndClose(). \hyperref[Section:WorkerScope]{user-confirmed raw output}; schema and loss policy remain \hyperref[Question:Q-134]{Q-134}.\\
@@ -76,5 +100,20 @@ Figure~\ref{Figure:AcquisitionSupportClasses} expands the passive adapters, queu
 \phantomsection\label{Class:SamplePacket}SamplePacket & Immutable semantic data, qualification/health status, timestamp and available sequence/counter context, associated with source kind and session identity. Missing slots use \RequirementRef{REQ-D-103}. Saved raw-file replay and diagnostic replay remain distinguishable from live output under \RequirementRef{REQ-I-102}; binary layout remains open.\\
 \end{tabularx}
 \normalsize
+\begin{table}[!htbp]\centering\small
+\caption{Worker Queue Contracts}\label{Table:LogicalWorkerQueues}
+\begin{tabularx}{\linewidth}{L{3.7cm}L{4.0cm}Y}
+\toprule Consumer/owner & Input value & Producers and purpose\\\midrule
+\hyperref[Class:AcquisitionWorker]{AcquisitionWorker} & Posted control commands & UI/lifecycle requests and worker acknowledgements; independent of sensor data admission.\\
+\hyperref[Class:PlaybackWorker]{PlaybackWorker} & Posted playback commands & UI/lifecycle requests for file selection and playback controls.\\
+\hyperref[Class:ProcessingWorker]{ProcessingWorker} & \hyperref[Class:InputEvent]{InputEvent} & AcquisitionWorker or PlaybackWorker, selected per session; ordered input barriers use this boundary.\\
+\hyperref[Class:RawDataStorageWorker]{RawData\newline StorageWorker} & \hyperref[Class:RawFrame]{RawFrame} & AcquisitionWorker offers a separate prequalification copy/reference.\\
+\hyperref[Class:RecordingWorker]{RecordingWorker} & \hyperref[Class:SamplePacket]{SamplePacket} & ProcessingWorker offers recording copies to \hyperref[Class:RecordingBuffer]{RecordingBuffer}; persistence requires acknowledgement.\\
+\hyperref[Class:OmsWorker]{OmsWorker} & \hyperref[Class:SamplePacket]{SamplePacket} & ProcessingWorker offers a separate sample/status copy/reference.\\
+\hyperref[Class:LogWorker]{LogWorker} & \hyperref[Class:DiagnosticEvent]{DiagnosticEvent} & Multiple Worker producers; excludes recursive logging of its own sink failure.\\\bottomrule
+\end{tabularx}
+\end{table}
+The control paths in Table~\ref{Table:LogicalWorkerQueues} retain bounded independent admission under \hyperref[Section:WorkerHandoff]{the handoff contract}; command representation is not a selected API. A queue is passive and creates no thread.
+
 \paragraph{Multiplicity and ownership.}
-There is one ProcessingWorker per configured processing session. Live capture enables one AcquisitionWorker with one reader and one controller policy; file playback enables one PlaybackWorker. Each output role has zero or one enabled Worker instance. A disabled role creates no thread. Each Worker has a distinct consumer-owned input queue; LogWorker's queue permits multiple producers. RecordingWorker composes one RecordingBuffer, released only after draining or explicit failure disposition. The other queue compositions and passive adapter associations are specified here to keep the main diagram readable. Only FtdiReader realizes AcquisitionReader; RecordingBuffer specializes ThreadQueue. Storage artifacts are not composed by a Worker. UI presentation stays on the platform UI thread and consumes posted immutable updates; the UI thread is not a background Worker. More simultaneous independent sessions require distinct processing state, identities and queues; mixing live and replay data in one context is not selected. See \hyperref[Section:WorkerHandoff]{the runtime contracts}.
+There is one ProcessingWorker per configured processing session. Live capture enables one AcquisitionWorker with one reader and one controller policy; file playback enables one PlaybackWorker. Each output role has zero or one enabled Worker instance. A disabled role creates no thread. Each Worker has a distinct consumer-owned input queue; LogWorker's queue permits multiple producers. RecordingWorker composes one RecordingBuffer, released only after draining or explicit failure disposition. Figure~\ref{Figure:OutputTypeRelationships} shows the output queue compositions and passive adapter associations. Only FtdiReader realizes AcquisitionReader; RecordingBuffer specializes ThreadQueue. Storage artifacts are not composed by a Worker. UI presentation stays on the platform UI thread and consumes posted immutable updates; the UI thread is not a background Worker. More simultaneous independent sessions require distinct processing state, identities and queues; mixing live and replay data in one context is not selected. See \hyperref[Section:WorkerHandoff]{the runtime contracts}.
