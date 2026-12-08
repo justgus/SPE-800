@@ -1,13 +1,37 @@
 \begin{tikzpicture}[>=Latex,font=\small,
- cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=4.0cm,inner sep=6pt}]
-\node[cls] (reader) at (0,0) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:AcquisitionReader]{AcquisitionReader}\nodepart{second}+ open() / read()\\+ cancel() / close()};
-\node[cls] (ftdi) at (6.4,0) {\centering\hyperref[Class:FtdiReader]{FtdiReader}\nodepart{second}+ open() / read()\\+ cancel() / close()};
-\node[cls] (source) at (12.8,0) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:PlaybackSource]{PlaybackSource}\nodepart{second}+ open(kind)\\+ validateContext()\\+ readNext() / seek() / close()};
-\node[cls] (storage) at (0,-5) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:RecordingStorage]{RecordingStorage}\nodepart{second}+ open() / append()\\+ finalize()};
-\node[cls] (gateway) at (6.4,-5) {\centering\hyperref[Class:MissionGateway]{MissionGateway}\nodepart{second}+ publish(packet)\\+ publishReadError()};
-\node[cls] (buffer) at (12.8,-5) {\centering\hyperref[Class:RecordingBuffer]{RecordingBuffer}\nodepart{second}specializes \hyperref[Class:ThreadQueue]{ThreadQueue}\\writer acknowledgement\\included in drained()};
-\node[cls] (raw) at (0,-10) {\centering\hyperref[Class:RawFrame]{RawFrame}\nodepart{second}available source bytes\\transport/receive context\\source kind and session ID};
-\node[cls] (packet) at (6.4,-10) {\centering\hyperref[Class:SamplePacket]{SamplePacket}\nodepart{second}data, status, timestamp\\sequence/counter context\\source kind and session ID};
-\draw[dashed,-{Triangle[open,length=3mm]}] (ftdi.west) -- (reader.east);
-\node[align=left,text width=4.5cm] at (12.8,-10) {All classes here are passive.\\Adapters run on their owning Worker thread.\\RecordingBuffer inherits the queue operations.\\Values are immutable.};
+ cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=4.3cm,inner sep=7pt},
+ active/.style={cls,path picture={\draw ([xshift=3pt]path picture bounding box.south west)--([xshift=3pt]path picture bounding box.north west);\draw ([xshift=-3pt]path picture bounding box.south east)--([xshift=-3pt]path picture bounding box.north east);}},
+ lab/.style={fill=white,align=center,font=\scriptsize,inner sep=3pt},
+ dep/.style={dashed,-{Straight Barb[length=2mm]}},
+ comp/.style={{Diamond[length=3mm,width=2.4mm]}-}]
+\node[cls] (ftdi) at (0,0) {\centering\hyperref[Class:FtdiReader]{FtdiReader}\nodepart{second}+ read(): RawFrame\\SDK outcome retained};
+\node[cls] (reader) at (7,0) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:AcquisitionReader]{AcquisitionReader}\nodepart{second}+ read(): RawFrame\\+ open() / cancel() / close()};
+\node[active] (capture) at (14,0) {\centering\hyperref[Class:AcquisitionWorker]{AcquisitionWorker}\nodepart{second}- reader: AcquisitionReader [1]\\- policy: AcquisitionController [1]\\publishes InputEvent};
+\node[cls] (policy) at (21,0) {\centering\hyperref[Class:AcquisitionController]{AcquisitionController}\nodepart{second}+ startAcquisition()\\+ stopAcquisition()};
+\node[cls] (source) at (0,-6) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:PlaybackSource]{PlaybackSource}\nodepart{second}+ readNext(): InputEvent\\+ open(kind) / validateContext()};
+\node[cls] (raw) at (7,-6) {\centering\hyperref[Class:RawFrame]{RawFrame}\nodepart{second}bytes and receive context\\source kind / session identity};
+\node[cls] (event) at (14,-6) {\centering\hyperref[Class:InputEvent]{InputEvent}\nodepart{second}raw: RawFrame [0..1]\\sample: SamplePacket [0..1]\\diagnostic: DiagnosticEvent [0..1]\\\{one payload or input barrier\}};
+\node[active] (process) at (21,-6) {\centering\hyperref[Class:ProcessingWorker]{ProcessingWorker}\nodepart{second}+ acceptInput(e: InputEvent)\\decodes / qualifies\\produces SamplePacket};
+\node[active] (play) at (0,-12) {\centering\hyperref[Class:PlaybackWorker]{PlaybackWorker}\nodepart{second}- source: PlaybackSource [1]\\publishes InputEvent};
+\node[cls] (diagnostic) at (7,-12) {\centering\hyperref[Class:DiagnosticEvent]{DiagnosticEvent}\nodepart{second}code / severity / observed time\\source / session / context};
+\node[cls] (packet) at (14,-12) {\centering\hyperref[Class:SamplePacket]{SamplePacket}\nodepart{second}data / status / timestamp\\available sequence/counter\\source kind / session identity};
+\draw[dashed,-{Triangle[open,length=3mm]}] (ftdi.east) -- (reader.west);
+\draw[comp] (capture.west) -- node[lab,above,pos=.1]{1} node[lab,above,pos=.9]{1} (reader.east);
+\draw[comp] (capture.east) -- node[lab,above,pos=.1]{1} node[lab,above,pos=.9]{1} (policy.west);
+\draw[dep] (reader.south) -- node[lab,left]{returns} (raw.north);
+\draw[dep] (capture.south west) |- (11,-2.5) -- (9.4,-2.5) |- (raw.north east);
+\node[lab] at (11.2,-2.5) {publishes raw input};
+\draw[dep] (capture.south) -- node[lab,right]{creates envelope} (event.north);
+\draw[dep] (process.west) -- node[lab,above]{consumes} (event.east);
+\draw[comp] (play.north) -- node[lab,left,pos=.1]{1} node[lab,left,pos=.9]{1} (source.south);
+\draw[dep] (source.east) -- (3.5,-6) -- (3.5,-3.2) -- (14,-3.2) -- (event.north);
+\node[lab] at (5,-3.2) {readNext() returns};
+\draw[dep] (play.east) -- (3.5,-12) -- (3.5,-8.7) -- (10.5,-8.7) -- (10.5,-6) -- (event.west);
+\node[lab] at (5.8,-8.7) {publishes file input};
+\draw (event.south west) |- (11,-8.0) -- (7,-8.0) -- node[lab,left,pos=.8]{0..1 raw} (raw.south);
+\draw (event.south) -- node[lab,right]{0..1 sample} (packet.north);
+\draw (event.south west) |- (11.5,-7.7) -- (11.5,-9.5) -- (7,-9.5) -- node[lab,left,pos=.8]{0..1 diagnostic} (diagnostic.north);
+\draw[dep] (process.south) -- (21,-9) -- (14,-9) -- (packet.north);
+\node[lab] at (18.8,-9) {produces / requalifies};
+\node[lab,text width=4.6cm] at (21,-12) {Filled diamond: owned collaborator. Dashed hollow triangle: realization. Dashed open arrow: type dependency. Plain lines: optional immutable payload references, not exclusive ownership.};
 \end{tikzpicture}

@@ -1,0 +1,42 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=4.3cm,inner sep=7pt},
+ active/.style={cls,path picture={\draw ([xshift=3pt]path picture bounding box.south west)--([xshift=3pt]path picture bounding box.north west);\draw ([xshift=-3pt]path picture bounding box.south east)--([xshift=-3pt]path picture bounding box.north east);}},
+ lab/.style={fill=white,align=center,font=\scriptsize,inner sep=3pt},
+ dep/.style={dashed,-{Straight Barb[length=2mm]}},
+ comp/.style={{Diamond[length=3mm,width=2.4mm]}-}]
+\node[cls] (diagnostic) at (0,0) {\centering\hyperref[Class:DiagnosticEvent]{DiagnosticEvent}\nodepart{second}code / severity / time\\source and session context};
+\node[active] (log) at (7,0) {\centering\hyperref[Class:LogWorker]{LogWorker}\nodepart{second}- input: ThreadQueue\textless DiagnosticEvent\textgreater\\+ writeLog(event)};
+\node[cls] (queue) at (14,0) {\centering\hyperref[Class:ThreadQueue]{ThreadQueue}\nodepart{second}+ offer(value: T)\\+ take(): T\\+ closeAdmission() / drained()};
+\node[draw,dashed,fill=white,font=\small,anchor=south east] at ([xshift=8mm]queue.north east) {T};
+\node[active] (rawWriter) at (21,0) {\centering\hyperref[Class:RawDataStorageWorker]{RawDataStorageWorker}\nodepart{second}- input: ThreadQueue\textless RawFrame\textgreater\\+ writeRaw(frame)};
+\node[active] (process) at (0,-6) {\centering\hyperref[Class:ProcessingWorker]{ProcessingWorker}\nodepart{second}- input: ThreadQueue\textless InputEvent\textgreater\\+ acceptInput(e: InputEvent)};
+\node[cls] (buffer) at (7,-6) {\centering\hyperref[Class:RecordingBuffer]{RecordingBuffer}\nodepart{second}- queue: ThreadQueue\textless SamplePacket\textgreater\\- writesInFlight: count\\+ acknowledgeWrite() / drained()};
+\node[active] (record) at (14,-6) {\centering\hyperref[Class:RecordingWorker]{RecordingWorker}\nodepart{second}- input: RecordingBuffer [1]\\- storage: RecordingStorage [1]\\+ writeNext() / finalize()};
+\node[active] (oms) at (21,-6) {\centering\hyperref[Class:OmsWorker]{OmsWorker}\nodepart{second}- input: ThreadQueue\textless SamplePacket\textgreater\\- gateway: MissionGateway [1]\\+ publishNext()};
+\node[cls] (raw) at (0,-12) {\centering\hyperref[Class:RawFrame]{RawFrame}\nodepart{second}available source bytes\\receive and source context};
+\node[cls] (packet) at (7,-12) {\centering\hyperref[Class:SamplePacket]{SamplePacket}\nodepart{second}data / status / timestamp\\source and session context};
+\node[cls] (storage) at (14,-12) {\centering\textit{\guillemotleft interface\guillemotright}\\\hyperref[Class:RecordingStorage]{RecordingStorage}\nodepart{second}+ append(packet: SamplePacket)\\+ open() / finalize()};
+\node[cls] (gateway) at (21,-12) {\centering\hyperref[Class:MissionGateway]{MissionGateway}\nodepart{second}+ publish(packet: SamplePacket)\\+ publishReadError()};
+\draw[dep] (log.west) -- node[lab,above]{consumes} (diagnostic.east);
+\draw[comp] (log.east) -- node[lab,above,pos=.1]{1} node[lab,above,pos=.9]{1} (queue.west);
+\draw[comp] (rawWriter.west) -- node[lab,above,pos=.1]{1} node[lab,above,pos=.9]{1} (queue.east);
+\draw[comp] (process.west) -- (-3.6,-6) -- (-3.6,2.8) -- (11.6,2.8) |- (queue.north west);
+\node[lab] at (4,2.8) {one processing input queue};
+\draw[comp] (buffer.north) -- (7,-3.2) -- (11.6,-3.2) |- (queue.south west);
+\node[lab] at (8.6,-3.2) {one packet queue};
+\draw[comp] (oms.north) -- (21,-2.5) -- (16.4,-2.5) |- (queue.south east);
+\node[lab] at (20,-2.5) {one OMS queue};
+\draw[comp] (record.west) -- node[lab,above,pos=.1]{1} node[lab,above,pos=.9]{1} (buffer.east);
+\draw[comp] (record.south) -- node[lab,left,pos=.1]{1} node[lab,left,pos=.9]{1} (storage.north);
+\draw[comp] (oms.south) -- node[lab,right,pos=.1]{1} node[lab,right,pos=.9]{1} (gateway.north);
+\draw[dep] (rawWriter.east) -- (24.6,0) -- (24.6,-15) -- (0,-15) -- (raw.south);
+\node[lab] at (17,-15) {RawDataStorageWorker consumes RawFrame};
+\draw[dep] (record.south west) |- (11,-8.8) -- (7,-8.8) -- (packet.north);
+\node[lab] at (9.5,-8.8) {writes packets};
+\draw[dep] (oms.south west) |- (17.8,-9.5) -- (10,-9.5) -- (10,-12) -- (packet.east);
+\node[lab] at (17.4,-9.5) {consumes packets};
+\draw[dep] (storage.west) -- node[lab,above]{persists} (packet.east);
+\draw[dep] (gateway.south) -- (21,-14) -- (7,-14) -- (packet.south);
+\node[lab] at (14,-14) {encodes / publishes};
+\node[lab,text width=23cm] at (10.5,-16.6) {Each composition ends at a separate queue instance owned by that consumer. The repeated ThreadQueue classifier denotes a generic type, not one shared queue object. T is bound to the payload shown in the owner's attribute and the queue contract table. Writers persist artifacts; file contents are not owned by Worker destruction.};
+\end{tikzpicture}

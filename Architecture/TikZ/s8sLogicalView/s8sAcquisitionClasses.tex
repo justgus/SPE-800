@@ -1,27 +1,23 @@
 \begin{tikzpicture}[>=Latex,font=\small,
- cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=4.1cm,inner sep=8pt},
- active/.style={cls,path picture={\draw ([xshift=3pt]path picture bounding box.south west) -- ([xshift=3pt]path picture bounding box.north west);\draw ([xshift=-3pt]path picture bounding box.south east) -- ([xshift=-3pt]path picture bounding box.north east);}},
- lab/.style={fill=white,font=\scriptsize,align=center,inner sep=3pt}]
-\node[active] (capture) at (0,0) {\centering\hyperref[Class:AcquisitionWorker]{AcquisitionWorker}\nodepart{second}+ run()\\+ requestStop()};
-\node[active] (process) at (6.4,0) {\centering\hyperref[Class:ProcessingWorker]{ProcessingWorker}\nodepart{second}+ acceptInput()\\+ selectSource()\\+ run()};
-\node[active] (oms) at (12.8,0) {\centering\hyperref[Class:OmsWorker]{OmsWorker}\nodepart{second}+ publishNext()\\+ requestStop()};
-\node[active] (raw) at (0,-5) {\centering\hyperref[Class:RawDataStorageWorker]{RawDataStorageWorker}\nodepart{second}+ appendRaw()\\+ drainAndClose()};
-\node[active] (record) at (6.4,-5) {\centering\hyperref[Class:RecordingWorker]{RecordingWorker}\nodepart{second}+ open() / writeNext()\\+ stopRecording()\\+ finalize() / fail()};
-\node[active] (log) at (12.8,-5) {\centering\hyperref[Class:LogWorker]{LogWorker}\nodepart{second}+ logEvent()\\+ drainAndClose()};
-\node[active] (play) at (0,-10) {\centering\hyperref[Class:PlaybackWorker]{PlaybackWorker}\nodepart{second}+ openSource() / play()\\+ pause() / seek() / step()};
-\node[cls] (controller) at (6.4,-10) {\centering\hyperref[Class:AcquisitionController]{AcquisitionController}\nodepart{second}+ startAcquisition()\\+ stopAcquisition()\\+ startRecording()\\+ stopRecording()};
-\node[cls] (queue) at (12.8,-10) {\centering\hyperref[Class:ThreadQueue]{ThreadQueue}\nodepart{second}+ offer() / take()\\+ closeAdmission()\\+ drained()};
-\draw (capture.east) -- node[lab,above,pos=0.12]{1} node[lab,above,pos=0.88]{1} node[lab,below]{live input} (process.west);
-\draw (process.east) -- node[lab,above,pos=0.12]{1} node[lab,above,pos=0.88]{0..1} node[lab,below]{OMS queue} (oms.west);
-\draw (capture.south) -- node[lab,left,pos=0.12]{1} node[lab,left,pos=0.88]{0..1} node[lab,right]{raw queue} (raw.north);
-\draw (process.south) -- node[lab,left,pos=0.12]{1} node[lab,left,pos=0.88]{0..1} node[lab,right]{recording queue} (record.north);
-\draw (process.south east) |- (8.7,-1.5) -- (9.7,-1.5) -- (9.7,-2.5) -- (12.8,-2.5) -- node[lab,right,pos=0.85]{0..1} (log.north);
-\node[lab] at (11.2,-2.5) {diagnostic queue};
-\draw (play.west) -- node[lab,above,pos=0.2]{0..1} (-3.8,-10) -- (-3.8,2.6) -- (6.4,2.6) -- node[lab,right,pos=0.85]{1} (process.north);
-\node[lab] at (2.5,2.6) {file playback input: raw file or recording};
-\draw (controller.north) -- (6.4,-7.7) -- (-3,-7.7) -- (-3,0) -- (capture.west);
-\node[lab] at (1.8,-7.7) {passive policy owned by capture thread};
-\draw[dashed,-{Straight Barb[length=2mm]}] (record.south) -- (6.4,-7.2) -- (9.7,-7.2) -- (9.7,-10) -- (queue.west);
-\node[lab,text width=4.4cm] at (12.8,-7.5) {Each consumer owns a separate bounded queue; all workers can emit diagnostic events to LogWorker.};
-\node[lab,text width=16cm] at (6.4,-13.2) {Double vertical sides: UML active class, one dedicated background thread per enabled Worker instance. Single sides: passive class. Lines: structural associations via queues, not synchronous I/O calls. Numbers at association ends are UML multiplicities.};
+ cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=3.0cm,inner sep=7pt},
+ active/.style={cls,path picture={\draw ([xshift=3pt]path picture bounding box.south west)--([xshift=3pt]path picture bounding box.north west);\draw ([xshift=-3pt]path picture bounding box.south east)--([xshift=-3pt]path picture bounding box.north east);}},
+ lab/.style={fill=white,align=center,inner sep=3pt}]
+\node[cls,text width=8.8cm] (base) at (11.7,0) {\centering\textit{\hyperref[Class:WorkerThread]{WorkerThread}}\quad\{abstract\}\nodepart{second}+ start(): void\\+ requestStop(): void\\+ join(): void\\+ \textasciitilde WorkerThread() \{virtual\}\\\textit{\# run(): void \{abstract\}}};
+\node[active] (capture) at (0,-6) {\centering\hyperref[Class:AcquisitionWorker]{Acquisition\\Worker}\nodepart{second}\# run(): void\\+ requestStop(): void};
+\draw (capture.north) -- (0,-3.3);
+\node[active] (process) at (3.9,-6) {\centering\hyperref[Class:ProcessingWorker]{Processing\\Worker}\nodepart{second}\# run(): void\\+ selectSource(): void};
+\draw (process.north) -- (3.9,-3.3);
+\node[active] (raw) at (7.8,-6) {\centering\hyperref[Class:RawDataStorageWorker]{RawData\\StorageWorker}\nodepart{second}\# run(): void\\+ drainAndClose(): void};
+\draw (raw.north) -- (7.8,-3.3);
+\node[active] (log) at (11.7,-6) {\centering\hyperref[Class:LogWorker]{LogWorker}\nodepart{second}\# run(): void\\+ drainAndClose(): void};
+\draw (log.north) -- (11.7,-3.3);
+\node[active] (record) at (15.6,-6) {\centering\hyperref[Class:RecordingWorker]{Recording\\Worker}\nodepart{second}\# run(): void\\+ stopRecording(): void};
+\draw (record.north) -- (15.6,-3.3);
+\node[active] (oms) at (19.5,-6) {\centering\hyperref[Class:OmsWorker]{OmsWorker}\nodepart{second}\# run(): void\\+ requestStop(): void};
+\draw (oms.north) -- (19.5,-3.3);
+\node[active] (play) at (23.4,-6) {\centering\hyperref[Class:PlaybackWorker]{Playback\\Worker}\nodepart{second}\# run(): void\\+ play() / pause() / seek()};
+\draw (play.north) -- (23.4,-3.3);
+\draw (0,-3.3) -- (23.4,-3.3);
+\draw[-{Triangle[open,length=3mm,width=3mm]}] (11.7,-3.3) -- (base.south);
+\node[lab,text width=24cm] at (11.7,-9.4) {Solid line and hollow triangle: class generalization. All seven concrete Workers inherit the lifecycle and implement protected run(). Italics and \{abstract\}: abstract classifier/operation. Double vertical sides: active concrete class. WorkerThread cannot be instantiated; it does not add an eighth running thread.};
 \end{tikzpicture}
