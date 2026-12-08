@@ -1,0 +1,23 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ cls/.style={draw,rectangle split,rectangle split parts=2,align=left,text width=3.0cm,inner sep=7pt},
+ active/.style={cls,path picture={\draw ([xshift=3pt]path picture bounding box.south west)--([xshift=3pt]path picture bounding box.north west);\draw ([xshift=-3pt]path picture bounding box.south east)--([xshift=-3pt]path picture bounding box.north east);}},
+ lab/.style={fill=white,align=center,inner sep=3pt}]
+\node[cls,text width=8.8cm] (base) at (11.7,0) {\centering\textit{\hyperref[Class:WorkerThread]{WorkerThread}}\quad\{abstract\}\nodepart{second}+ start(): void\\+ requestStop(): void\\+ join(): void\\+ \textasciitilde WorkerThread() \{virtual\}\\\textit{\# run(): void \{abstract\}}};
+\node[active] (capture) at (0,-6) {\centering\hyperref[Class:AcquisitionWorker]{Acquisition\\Worker}\nodepart{second}\# run(): void\\+ requestStop(): void};
+\draw (capture.north) -- (0,-3.3);
+\node[active] (process) at (3.9,-6) {\centering\hyperref[Class:ProcessingWorker]{Processing\\Worker}\nodepart{second}\# run(): void\\+ selectSource(): void};
+\draw (process.north) -- (3.9,-3.3);
+\node[active] (raw) at (7.8,-6) {\centering\hyperref[Class:RawDataStorageWorker]{RawData\\StorageWorker}\nodepart{second}\# run(): void\\+ drainAndClose(): void};
+\draw (raw.north) -- (7.8,-3.3);
+\node[active] (log) at (11.7,-6) {\centering\hyperref[Class:LogWorker]{LogWorker}\nodepart{second}\# run(): void\\+ drainAndClose(): void};
+\draw (log.north) -- (11.7,-3.3);
+\node[active] (record) at (15.6,-6) {\centering\hyperref[Class:RecordingWorker]{Recording\\Worker}\nodepart{second}\# run(): void\\+ stopRecording(): void};
+\draw (record.north) -- (15.6,-3.3);
+\node[active] (oms) at (19.5,-6) {\centering\hyperref[Class:OmsWorker]{OmsWorker}\nodepart{second}\# run(): void\\+ requestStop(): void};
+\draw (oms.north) -- (19.5,-3.3);
+\node[active] (play) at (23.4,-6) {\centering\hyperref[Class:PlaybackWorker]{Playback\\Worker}\nodepart{second}\# run(): void\\+ play() / pause() / seek()};
+\draw (play.north) -- (23.4,-3.3);
+\draw (0,-3.3) -- (23.4,-3.3);
+\draw[-{Triangle[open,length=3mm,width=3mm]}] (11.7,-3.3) -- (base.south);
+\node[lab,text width=24cm] at (11.7,-9.4) {Solid line and hollow triangle: class generalization. All seven concrete Workers inherit the lifecycle and implement protected run(). Italics and \{abstract\}: abstract classifier/operation. Double vertical sides: active concrete class. WorkerThread cannot be instantiated; it does not add an eighth running thread.};
+\end{tikzpicture}

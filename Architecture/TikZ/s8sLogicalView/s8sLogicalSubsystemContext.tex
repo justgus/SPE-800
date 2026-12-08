@@ -1,0 +1,18 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw,align=center,text width=3.6cm,minimum height=1.5cm,inner sep=6pt},
+ lab/.style={fill=white,align=center,font=\scriptsize,inner sep=3pt}]
+\node[box,text width=4.3cm,minimum height=6cm] (core) at (0,0) {Sensor processing\\subsystem\\[8pt]Acquisition, processing,\\playback and independent\\output Workers\\[8pt]\hyperref[Section:InitialClassModel]{Class model}\\\hyperref[Section:WorkerHandoff]{Handoff contracts}};
+\node[box] (hardware) at (-7,2) {Sensor/FTDI hardware};
+\node[box] (ui) at (-7,-2) {Platform UI\\Operator / Field-Engineer};
+\node[box] (mission) at (7,3.5) {Mission application};
+\node[box] (files) at (7,0) {Saved raw-data files /\\diagnostic recordings};
+\node[box] (logs) at (7,-3.5) {Diagnostic logs};
+\draw[->] (hardware.east) -- node[lab,above,text width=1.7cm]{bytes / SDK outcomes} (core.west |- hardware.east);
+\draw[->] ([yshift=4mm]ui.east) -- node[lab,above,text width=1.7cm]{commands / selection} ([yshift=4mm]core.west |- ui.east);
+\draw[->] ([yshift=-4mm]core.west |- ui.east) -- node[lab,below,text width=1.7cm]{readings / status} ([yshift=-4mm]ui.east);
+\draw[->] (core.north) -- (0,3.5) -- node[lab,above]{OMS products} (mission.west);
+\draw[->] ([yshift=4mm]core.east) -- node[lab,above,text width=1.7cm]{raw / recording output} ([yshift=4mm]files.west);
+\draw[->] ([yshift=-4mm]files.west) -- node[lab,below,text width=1.7cm]{selected file input} ([yshift=-4mm]core.east);
+\draw[->] (core.south) -- (0,-3.5) -- node[lab,below]{diagnostic events} (logs.west);
+\node[align=center,text width=15cm,font=\scriptsize] at (0,-5.4) {Boxes outside the subsystem are context entities or persisted artifacts. File input is explicitly selected; output files are not automatic feedback paths. The platform UI runs on its own UI thread.};
+\end{tikzpicture}

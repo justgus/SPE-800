@@ -1,0 +1,25 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ state/.style={draw,rounded corners,align=center,text width=2.8cm,minimum height=1.2cm},
+ lab/.style={fill=white,align=center,font=\scriptsize,inner sep=3pt}]
+\node[state] (stopped) at (0,0) {Stopped};
+\node[state] (opening) at (6,0) {Opening};
+\node[state] (recording) at (12,0) {Recording};
+\node[state] (failed) at (6,-5.3) {Failed};
+\node[state] (draining) at (12,-5.3) {Draining};
+\fill (-2.2,0) circle (0.09);
+\draw[->] (-2.1,0) -- (stopped.west);
+\draw[->] (stopped.east) -- node[lab,above]{startRecording\\{}[acquisition active]} (opening.west);
+\draw[->] (opening.east) -- node[lab,above]{storageReady /\\open admission} (recording.west);
+\draw[->] (recording.south) -- node[lab,right]{stopRecording or\\inputDrained /\\close admission} (draining.north);
+\draw[->] (opening.south) -- node[lab,left]{openFailed /\\keep admission closed;\\report failure} (failed.north);
+\draw[->] (draining.west) -- node[lab,above]{write/finalize failed /\\keep admission closed;\\report incomplete} (failed.east);
+\draw[->] (recording.north) -- (12,2.2) -- (6,2.2) -- (3.5,2.2) -- (3.5,-5.3) -- (failed.west);
+\node[lab,text width=5cm] at (9.3,2.2) {write failed /\\close admission; report incomplete};
+\draw[->] (draining.south) -- (12,-8.2) -- (0,-8.2) -- (stopped.south);
+\node[lab] at (7,-8.2) {drainComplete [no write in flight; finalize succeeded] / report complete};
+\draw[->] (failed.west) -- (1.8,-5.3) -- (1.8,-2.1) -- (0,-2.1) -- (stopped.south);
+\node[lab,text width=3cm] at (0,-4.9) {acknowledge / retain incomplete-content disposition};
+\draw[->] (opening.north) -- (6,3.6) -- (15,3.6) -- (15,-5.3) -- (draining.east);
+\node[lab] at (10.5,3.6) {stop during Opening / prevent admission; finalize opened artifact};
+\node[lab,text width=12cm] at (6,-9.4) {SDK errors leave recording active while acquisition recovers. Acquisition continues during recording-only Draining, Stopped and Failed.};
+\end{tikzpicture}

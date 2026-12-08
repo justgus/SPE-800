@@ -1,0 +1,34 @@
+\begin{tikzpicture}[>=Latex,font=\scriptsize,
+ lane/.style={draw,align=center,text width=2.6cm,minimum height=1cm},
+ note/.style={fill=white,align=center,inner sep=3pt}]
+\node[lane] at (0,0) {Field-Engineer};
+\node[lane] at (3.8,0) {\hyperref[Class:ProcessingWorker]{Processing\\Worker}};
+\node[lane] at (7.6,0) {\hyperref[Class:RecordingBuffer]{Recording\\Buffer}};
+\node[lane] at (11.4,0) {\hyperref[Class:RecordingWorker]{Recording\\Worker}};
+\node[lane] at (15.2,0) {\hyperref[Class:RecordingStorage]{Recording\\Storage}};
+\foreach \x in {0,3.8,7.6,11.4,15.2} {\draw[dashed] (\x,-0.6) -- (\x,-19.5);}
+\draw[-{Straight Barb[length=2mm]}] (0,-1.5) -- node[above]{stopRecording()} (3.8,-1.5);
+\draw[->] (3.8,-2.5) -- node[above]{closeAdmission()} (7.6,-2.5);
+\draw[->,dashed] (7.6,-3.4) -- node[above]{closed at last accepted packet} (3.8,-3.4);
+\draw[-{Straight Barb[length=2mm]}] (3.8,-4.3) -- node[above]{stopRecording(); enter Draining} (11.4,-4.3);
+\node[note,text width=15cm] at (7.6,-5.3) {Acquisition remains Running or Recovering; new live packets and OMS delivery continue. New packets are excluded from this recording.};
+\draw (-1.5,-6.1) rectangle (16.9,-9.5);
+\node[note,anchor=north west] at (-1.4,-6.15) {\textbf{loop} [accepted packets remain; finish in-flight write]};
+\draw[->] (11.4,-7.1) -- node[above]{take()} (7.6,-7.1);
+\draw[->,dashed] (7.6,-7.8) -- node[above]{packet} (11.4,-7.8);
+\draw[->] (11.4,-8.5) -- node[above]{append(packet)} (15.2,-8.5);
+\draw[->,dashed] (15.2,-9.2) -- node[above]{write outcome} (11.4,-9.2);
+\draw (-1.5,-10) rectangle (16.9,-19.2);
+\node[note,anchor=north west] at (-1.4,-10.05) {\textbf{alt} [all accepted packets saved; no write in flight]};
+\draw[->] (11.4,-11.1) -- node[above]{finalize()} (15.2,-11.1);
+\draw[->,dashed] (15.2,-12) -- node[above]{finalized} (11.4,-12);
+\draw[-{Straight Barb[length=2mm]}] (11.4,-12.9) -- node[above]{recordingComplete} (3.8,-12.9);
+\draw[-{Straight Barb[length=2mm]}] (3.8,-13.7) -- node[above]{recording complete} (0,-13.7);
+\draw[dashed] (-1.5,-14.2) -- (16.9,-14.2);
+\node[note] at (7.6,-14.8) {[any write, drain or finalization failure; replaces successful completion]};
+\draw[->] (11.4,-15.6) -- node[above]{closeAdmission() [idempotent]} (7.6,-15.6);
+\draw[->,dashed] (7.6,-16.4) -- node[above]{closed} (11.4,-16.4);
+\node[note,text width=16cm] at (7.6,-17.2) {Retain unsaved/uncertain packet disposition under \hyperref[Section:RecordingPacketContract]{the packet contract}; no packets pass into a later recording.};
+\draw[-{Straight Barb[length=2mm]}] (11.4,-18.4) -- node[above]{recordingFailed; incomplete content} (3.8,-18.4);
+\node[note,text width=16cm] at (7.6,-20.4) {ProcessingWorker reports failure to the Field-Engineer; acquisition and OMS continue for recording-only stop/failure. For acquisition stop, quiesce the reader and drain the processing input before closing admission, then release the connection and report acquisition stopped after recording completion/failure.};
+\end{tikzpicture}
