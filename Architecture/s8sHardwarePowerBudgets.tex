@@ -1,0 +1,561 @@
+\chapter{Hardware Power Budgets}
+\ChapterLabel{HardwarePowerBudgets}
+\label{Section:HardwarePowerBudgetsResponsibility}
+\index{power budget}\index{fan-out}\index{FT245R!signal loading}
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\pbStep}[1]{\subsection*{#1}}
+\newcommand{\pbLow}[1]{\ensuremath{\overline{\mathrm{#1}}}}
+\section*{Summary of results}
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\caption{Summary of results}\label{Table:PBOverview}\\
+\toprule
+\textbf{Check} & \textbf{Result} & \textbf{Conclusion} \\\midrule
+FT245R driving ADC WR and counter UP & 0.401 mA worst-case low load & Pass under stated DC assumptions \\
+Maximum counter fan-out & 5 counters & Conditional pass \\
+Maximum counter fan-out with ADC WR & 4 counters & Conditional pass \\
+High noise margin & 1.2 V & Pass \\
+Low noise margin & 0.2 V & Pass \\
+Four rail-powered LEDs & 14.53 mA maximum assumed & Pass under assumed budget \\
+Direct active-high LED & 3.65 mA required & Fail standard-drive budget \\
+Direct active-low LED & 4.03 mA required & Fail standard-drive budget \\
+Estimated total board current & 72.68 mA & Conditional pass \\
+Additional LEDs with 20\% reserve & 2 & Conditional estimate \\
+\bottomrule
+\end{tabularx}
+}
+
+The numerical power budget assumes the factory USB configuration and explicitly stated component tolerances. A guaranteed hardware result requires verification of the actual module, LEDs and USB host.
+
+\clearpage
+\section{(a) Define the connections}
+\label{Section:PBConnections}
+\pbStep{1. Module configuration}
+Configure the UM245R as described in Chapter 14 of the student manual~\cite{StudentPower152}.
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\caption{Module configuration}\label{Table:PBModule}\\
+\toprule
+\textbf{Connection} & \textbf{Setting} & \textbf{Purpose} \\\midrule
+J1 & 2--3 & 5 V I/O supply \\
+J2 & 1--2 & USB bus power \\
+Module pins 15 or 21 & +5 V & External circuit supply \\
+Module pins 7 and 24 & GND & Common reference \\
+\bottomrule
+\end{tabularx}
+}
+
+The module's 5 V rail originates from USB VBUS through the module's bus-power path. Its regulated 3.3 V output is a separate supply.
+
+\pbStep{2. ADC0804 acquisition circuit}
+Configure all eight FT245R data pins as inputs.
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}lcc>{\raggedright\arraybackslash}Xl@{}}
+\caption{ADC0804 acquisition circuit}\label{Table:PBInputs}\\
+\toprule
+\textbf{ADC0804 signal} & \textbf{ADC pin} & \textbf{UM245R pin} & \textbf{Direction} & \textbf{Active level} \\\midrule
+DB0 & 18 & 1 & ADC $\rightarrow$ FT245R & High \\
+DB1 & 17 & 5 & ADC $\rightarrow$ FT245R & High \\
+DB2 & 16 & 3 & ADC $\rightarrow$ FT245R & High \\
+DB3 & 15 & 10 & ADC $\rightarrow$ FT245R & High \\
+DB4 & 14 & 2 & ADC $\rightarrow$ FT245R & High \\
+DB5 & 13 & 8 & ADC $\rightarrow$ FT245R & High \\
+DB6 & 12 & 9 & ADC $\rightarrow$ FT245R & High \\
+DB7 & 11 & 6 & ADC $\rightarrow$ FT245R & High \\
+\bottomrule
+\end{tabularx}
+}
+
+\clearpage
+Additional ADC connections for free-running acquisition follow Figure 14.2 of the student manual~\cite{StudentPower152}.
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\caption{Free-running acquisition}\label{Table:PBADC}\\
+\toprule
+\textbf{ADC pin} & \textbf{Signal} & \textbf{Connection} \\\midrule
+1 & \pbLow{CS} & Ground \\
+2 & \pbLow{RD} & Ground \\
+3 & \pbLow{WR} & Connect to \pbLow{INTR} \\
+5 & \pbLow{INTR} & Connect to \pbLow{WR} and startup switch \\
+6 & $V_{\rm IN+}$ & Potentiometer wiper \\
+7 & $V_{\rm IN-}$ & Ground \\
+8, 10 & AGND, DGND & Ground \\
+9 & $V_{\rm REF}/2$ & Open \\
+20 & VCC & +5 V \\
+\bottomrule
+\end{tabularx}
+}
+
+Use the clock circuit specified in Chapter 14 of the student manual.
+
+\pbStep{3. Shared control-output test}
+For this separate experiment, disconnect the acquisition bus from the selected FT245R output and disconnect the ADC's WR--INTR connection.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw] (d) at (0,0) {FT245R DB0, UM245R pin 1};
+\node[draw] (a) at (8,.48) {ADC0804 $\overline{\rm WR}$ (pin 3)};
+\node[draw] (b) at (8,-.48) {SN74LS193 UP (pin 5)};
+\draw (d.east)--(3.6,0) node[circle,fill,inner sep=1.5pt]{};
+\draw[->] (3.6,0)|-(a.west);
+\draw[->] (3.6,0)|-(b.west);
+\end{tikzpicture}
+\caption{One 5\,V output drives two test inputs.}\label{Figure:PBShared}
+\end{figure}
+
+\clearpage
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}llll>{\raggedright\arraybackslash}X@{}}
+\caption{Shared control-output test}\label{Table:PBTest}\\
+\toprule
+\textbf{Device} & \textbf{Pin} & \textbf{Signal} & \textbf{Connection} & \textbf{Active level} \\\midrule
+FT245R & Module 1 & DB0 & Output driver & Both \\
+ADC0804 & 3 & \pbLow{WR} & DB0 & Low pulse \\
+ADC0804 & 1 & \pbLow{CS} & GND & Low \\
+ADC0804 & 2 & \pbLow{RD} & +5 V & Low, disabled here \\
+SN74LS193N & 5 & UP & DB0 & Rising edge \\
+SN74LS193N & 4 & DOWN & +5 V & Held high \\
+SN74LS193N & 11 & \pbLow{LOAD} & +5 V & Inactive \\
+SN74LS193N & 14 & CLEAR & GND & Inactive \\
+SN74LS193N & 15, 1, 10, 9 & A, B, C, D & GND & Defined logic zero \\
+SN74LS193N & 16 & VCC & +5 V & Supply \\
+SN74LS193N & 8 & GND & Ground & Reference \\
+\bottomrule
+\end{tabularx}
+}
+
+The counter increments on the rising edge of UP while DOWN is high. The ADC begins conversion following the appropriate WR pulse.
+
+\textbf{Why separate configurations are necessary:} The FT245R has eight data bits. Reading an entire eight-bit ADC byte consumes all eight as inputs. Additional output controls require different wiring, external interface logic or another interface device.
+
+Connecting two enabled outputs together can cause bus contention and excessive current.
+
+\clearpage
+\section{(b) Extract the electrical limits}
+\label{Section:PBLimits}
+\pbStep{Manufacturer references}
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\caption{Manufacturer references}\label{Table:PBSources}\\
+\toprule
+\textbf{Device} & \textbf{Datasheet} & \textbf{Relevant location} \\\midrule
+FT245R & FTDI FT245R, Version 2.15~\cite{FT245RDatasheet} & Section 5.2, pp. 15--17, Tables 5.2--5.9 \\
+UM245R & FTDI UM245R, Version 1.05~\cite{UM245RPower} & Sections 6--9, EEPROM Table 9.1, p. 25 \\
+ADC0804 & Texas Instruments SNOSBI1C~\cite{ADC0804Datasheet} & Sections 5, 6.3, 6.6 and 10, electrical characteristics p. 6 \\
+SN74LS193N & Texas Instruments SDLS074, March 1988~\cite{CounterPower} & Pin assignments and printed p. 8 \\
+\bottomrule
+\end{tabularx}
+}
+
+\pbStep{Electrical parameter table}
+The FT245R factory configuration has High Current I/Os disabled, so the calculations use standard drive at 5 V.
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}
+\caption{Electrical parameters}\label{Table:PBDC}\\
+\toprule
+\textbf{Parameter} & \textbf{FT245R standard drive} & \textbf{ADC0804LCN} & \textbf{SN74LS193N} \\\midrule
+Nominal supply & 5 V & 5 V & 5 V \\
+$V_{\rm IH(min)}$ & See threshold note & 2.0 V & 2.0 V \\
+$V_{\rm IL(max)}$ & See threshold note & 0.8 V & 0.8 V \\
+$V_{\rm OH(min)}$ & 3.2 V & 2.4 V & 2.7 V \\
+$V_{\rm OL(max)}$ & 0.6 V & 0.4 V & 0.5 V \\
+$I_{\rm OH}$, magnitude & 2 mA & 0.36 mA & 0.4 mA \\
+$I_{\rm OL}$ & 2 mA & 1.6 mA & 8 mA \\
+$I_{\rm IH(max)}$ & Unspecified & 1 $\mu$A & 20 $\mu$A \\
+$\lvert I_{\rm IL(max)}\rvert$ & Unspecified & 1 $\mu$A & 400 $\mu$A \\
+$I_{\rm CC(typ)}$ & 15 mA & 1.9 mA & 19 mA \\
+$I_{\rm CC(max)}$ & Unspecified & 2.5 mA & 34 mA \\
+\bottomrule
+\end{tabularx}
+}
+
+Sources are the FT245R electrical characteristics, ADC0804 electrical characteristics and SN74LS193 electrical characteristics~\cite{FT245RDatasheet,ADC0804Datasheet,CounterPower}.
+
+\clearpage
+\pbStep{Important test conditions}
+\begin{itemize}
+\item \textbf{FT245R:} $V_{\rm CCIO}=5.0\,\mathrm{V}$, standard drive, 2 mA source and sink test currents. The input switching threshold is 1.0--1.5 V, typically 1.2 V, with 20--30 mV hysteresis. Input pins have nominal 200 k$\Omega$ internal pull-ups.
+\item \textbf{ADC0804:} Input currents are tested at 5 V and 0 V. Data output voltages are tested at $V_{\rm CC}=4.75\,\mathrm{V}$. The LCN supply-current specification uses 640 kHz, open VREF/2, $25^\circ$C and CS high.
+\item \textbf{SN74LS193N:} Input currents are tested at maximum supply voltage, with $V_I=2.7\,\mathrm{V}$ for high and 0.4 V for low. Output voltages use minimum supply voltage. Supply current is measured with outputs open, LOAD and CLEAR grounded and the remaining inputs at 4.5 V.
+\item The TI SDLS074 electrical table provides common input-current limits for the clock, load, clear and parallel-data inputs. No different loading multiplier is specified in that table.
+\end{itemize}
+The FT245R also supports a high-drive configuration with 6 mA source and sink test currents at 5 V. This setting must be verified before relying on it.
+
+\pbStep{Why absolute maximum ratings cannot be used}
+The FT245R absolute maximum output current of 24 mA is a stress limit. It does not guarantee correct output voltage or reliable continuous operation at 24 mA.
+
+Similarly, its typical 15 mA supply current cannot establish a guaranteed maximum power budget.
+
+\clearpage
+\section{(c) Calculate signal fan-out}
+\label{Section:PBFanout}
+\pbStep{1. HIGH-state current}
+The FT245R must supply the ADC WR and counter UP input currents.
+\[ I_{\mathrm{HIGH}}=I_{\mathrm{IH(ADC)}}+I_{\mathrm{IH(counter)}} \]
+\[ I_{\mathrm{HIGH}}=1\,\mathrm{\mu A}+20\,\mathrm{\mu A} \]
+\[ \boxed{I_{\mathrm{HIGH}}=21\,\mathrm{\mu A}=0.021\,\mathrm{mA}} \]
+Available source current is 2 mA.
+\[ 0.021<2 \]
+\textbf{Result --- PASS} under the specified loading model.
+
+\pbStep{2. LOW-state current}
+The FT245R must sink both low-state input currents.
+\[ I_{\mathrm{LOW}}=|I_{\mathrm{IL(ADC)}}|+|I_{\mathrm{IL(counter)}}| \]
+\[ I_{\mathrm{LOW}}=1\,\mathrm{\mu A}+400\,\mathrm{\mu A} \]
+\[ \boxed{I_{\mathrm{LOW}}=0.401\,\mathrm{mA}} \]
+Available sink current is 2 mA.
+\[ 0.401<2 \]
+\textbf{Result --- PASS} under the specified loading model.
+
+\clearpage
+\pbStep{3. Noise margins}
+The high-state noise margin is
+\[ NM_H=V_{\mathrm{OH(min)}}-V_{\mathrm{IH(min)}} \]
+\[ NM_H=3.2-2.0 \]
+\[ \boxed{NM_H=1.2\,\mathrm{V}} \]
+The low-state noise margin is
+\[ NM_L=V_{\mathrm{IL(max)}}-V_{\mathrm{OL(max)}} \]
+\[ NM_L=0.8-0.6 \]
+\[ \boxed{NM_L=0.2\,\mathrm{V}} \]
+Both margins are positive. The low-state margin is comparatively small, making ground noise and wiring voltage drops important.
+
+\pbStep{4. Maximum number of identical counter inputs}
+High-state fan-out:
+\[ FO_H=\left\lfloor\frac{2000}{20}\right\rfloor=\boxed{100} \]
+Low-state fan-out:
+\[ FO_L=\left\lfloor\frac{2000}{400}\right\rfloor=\boxed{5} \]
+The smaller value determines the static fan-out.
+\[ FO=\min(100,5) \]
+\[ \boxed{FO=5\text{ counter inputs}} \]
+
+\clearpage
+\pbStep{5. Maximum fan-out with one ADC WR input}
+High-state fan-out:
+\[ FO_H=\left\lfloor\frac{2000-1}{20}\right\rfloor=\boxed{99} \]
+Low-state fan-out:
+\[ FO_L=\left\lfloor\frac{2000-1}{400}\right\rfloor=\boxed{4} \]
+Therefore,
+\[ \boxed{FO=4\text{ counter inputs plus one ADC WR}} \]
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\caption{Static fan-out}\label{Table:PBFan}\\
+\toprule
+\textbf{Configuration} & \textbf{HIGH fan-out} & \textbf{LOW fan-out} & \textbf{Limiting fan-out} \\\midrule
+Counters only & 100 & 5 & 5 \\
+Counters plus ADC WR & 99 & 4 & 4 \\
+\bottomrule
+\end{tabularx}
+}
+
+These are conventional static fan-out calculations. The counter's low input current is specified at 0.4 V while the FT245R guarantees a maximum low output of 0.6 V. The ADC input-current limits also use specific test voltages. A rigorous guarantee across every operating condition therefore requires additional characterization.
+
+\pbStep{6. Dynamic limitations}
+Before accepting the maximum fan-out, verify:
+\begin{itemize}[nosep]
+\item Total input, breadboard and wiring capacitance.
+\item Rise and fall times.
+\item Overshoot, ringing and ground bounce.
+\item Counter minimum pulse width of 20 ns.
+\item ADC WR minimum pulse width and conversion timing.
+\item Setup and hold requirements.
+\item Reliable single-edge clock detection.
+\end{itemize}
+Static fan-out alone does not prove that the circuit will operate correctly at the intended frequency.
+
+\clearpage
+\section{(d) Include debugging LEDs}
+\label{Section:PBIndicators}
+The supplied LED manufacturer and part number are unidentified. Therefore, the following calculations use explicitly assumed values.
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}
+\caption{Debugging LED assumptions}\label{Table:PBLED}\\
+\toprule
+\textbf{Parameter} & \textbf{Assumed value} \\\midrule
+Maximum supply voltage & 5.25 V \\
+Minimum LED forward voltage & 1.8 V \\
+Nominal resistance & 1 k$\Omega$ \\
+Resistor tolerance & $\pm5\%$ \\
+Number of LEDs & 4 \\
+\bottomrule
+\end{tabularx}
+}
+
+\pbStep{1. Four LEDs connected across the supply}
+Minimum resistance:
+\[ R_{\mathrm{min}}=1000(1-0.05)=950\,\Omega \]
+Maximum current through one LED:
+\[ I_{\mathrm{LED}}=\frac{V_{\mathrm{CC(max)}}-V_{\mathrm{F(min)}}}{R_{\mathrm{min}}} \]
+\[ I_{\mathrm{LED}}=\frac{5.25-1.8}{950} \]
+\[ \boxed{I_{\mathrm{LED}}=3.632\,\mathrm{mA}} \]
+For four LEDs:
+\[ I_{\mathrm{LEDs}}=4(3.632) \]
+\[ \boxed{I_{\mathrm{LEDs}}=14.53\,\mathrm{mA}} \]
+
+\clearpage
+\pbStep{2. Active-high LED connected to the FT245R output}
+\newcommand{\pbCircuit}[4]{%
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw] (l) at (0,0) {#1};
+\node[draw] (r) at (9.6,0) {#2};
+\node[draw] (res) at (3.9,0) {1\,k$\Omega$};
+\node[draw] (led) at (5.8,0) {LED};
+\draw[->] (l)--(res);
+\draw[->] (res)--(led);
+\draw[->] (led)--(r);
+\fill (#3,0) circle (1.6pt);
+\draw[->] (#3,0)--++(0,-.55) node[below]{ADC WR and counter UP};
+\end{tikzpicture}
+\caption{#4}}
+\pbCircuit{FT245R output}{GND}{2.2}{Active-high sourcing from DB0.}\label{Figure:PBSource}
+\end{figure}
+
+The FT245R sources the LED current and logic input currents.
+
+Conservative maximum demand:
+\[ I_{\mathrm{source}}=3.632+0.021 \]
+\[ \boxed{I_{\mathrm{source}}=3.653\,\mathrm{mA}} \]
+This exceeds the standard-drive 2 mA test current.
+
+At the guaranteed minimum high output voltage, however:
+\[ I_{\mathrm{source}}(3.2\,\mathrm{V})=\frac{3.2-1.8}{950}\,\mathrm{A}+0.021\,\mathrm{mA} \]
+\[ =1.495\,\mathrm{mA} \]
+Thus, the conservative full-rail calculation exceeds the standard-drive budget, although the LED load at the guaranteed high-voltage boundary is below 2 mA. The actual current depends on the output and LED characteristics.
+
+\textbf{Conclusion:} Reject for a conservative 2 mA design budget. The calculation alone does not demonstrate a logic-high failure.
+
+\clearpage
+\pbStep{3. Active-low LED connected to the FT245R output}
+\pbCircuit{+5\,V}{FT245R output}{7.4}{Active-low sinking into DB0.}\label{Figure:PBSink}
+\end{figure}
+The FT245R sinks the LED current and logic input currents.
+\[ I_{\mathrm{sink}}=3.632+0.401 \]
+\[ \boxed{I_{\mathrm{sink}}=4.033\,\mathrm{mA}} \]
+Even at $V_{\rm OL}=0.6\,\mathrm{V}$:
+\[ I_{\mathrm{sink}}=\frac{5.25-1.8-0.6}{950}\,\mathrm{A}+0.401\,\mathrm{mA} \]
+\[ \boxed{I_{\mathrm{sink}}=3.401\,\mathrm{mA}} \]
+This exceeds the standard-drive specification.
+
+\textbf{Conclusion --- FAIL.} The specified low output voltage cannot be guaranteed from the standard-drive data.
+
+\pbStep{4. Recommended resistor}
+For a conservative active-low design:
+\[ I_{\mathrm{LED(allowed)}}=2-0.401=1.599\,\mathrm{mA} \]
+\[ R_{\mathrm{min}}=\frac{5.25-1.8}{0.001599}=2158\,\Omega \]
+Accounting for 5\% tolerance:
+\[ R_{\mathrm{nominal}}\geq\frac{2158}{0.95}=2272\,\Omega \]
+Choose the next suitable standard value:
+\[ \boxed{R=2.4\,\mathrm{k}\Omega} \]
+With a 2.4 k$\Omega$ resistor:
+\[ I_{\mathrm{LED(max)}}=\frac{3.45}{2280}=1.513\,\mathrm{mA} \]
+\[ I_{sink,total}=1.513+0.401=1.914\,\mathrm{mA} \]
+This falls below 2 mA under the stated assumptions. A 3.3 k$\Omega$ resistor provides additional margin.
+
+\clearpage
+\section{(e) Calculate the 5 V power budget}
+\label{Section:PBRail}
+\pbStep{1. Available USB current}
+The UM245R datasheet, Table 9.1~\cite{UM245RPower}, specifies the factory EEPROM configuration as:
+\begin{itemize}
+\item Bus powered.
+\item Maximum bus power current of 100 mA.
+\item High-current I/O disabled.
+\end{itemize}
+Assuming the original EEPROM configuration and successful host configuration:
+\[ \boxed{I_{\mathrm{available}}=100\,\mathrm{mA}} \]
+This allowance includes the module itself.
+
+\pbStep{2. Potentiometer current}
+Assume a 10 k$\Omega$ potentiometer with $\pm20\%$ tolerance.
+\[ R_{\mathrm{pot(min)}}=10000(0.8)=8000\,\Omega \]
+\[ I_{\mathrm{pot(max)}}=\frac{5.25}{8000} \]
+\[ \boxed{I_{\mathrm{pot(max)}}=0.656\,\mathrm{mA}} \]
+At nominal values, the potentiometer draws 0.5 mA.
+
+\clearpage
+\pbStep{3. Whole-board current budget}
+The FT245R specifies 15 mA typical operating current. For this worked estimate, allocate 20 mA to the complete module, including its onboard loads, and 1 mA to miscellaneous external loads.
+
+These allocations are engineering assumptions and require measurement for validation.
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr>{\raggedright\arraybackslash}X@{}}
+\caption{Whole-board current budget}\label{Table:PBBoard}\\
+\toprule
+\textbf{Component} & \textbf{Budgeted current} & \textbf{Basis} \\\midrule
+UM245R complete module & 20.000 mA & Assumed allowance \\
+ADC0804LCN & 2.500 mA & Datasheet maximum at stated conditions \\
+SN74LS193N & 34.000 mA & Datasheet maximum at stated conditions \\
+10 k$\Omega$ potentiometer & 0.656 mA & Calculated \\
+Four LEDs & 14.526 mA & Calculated \\
+Pull-ups and miscellaneous loads & 1.000 mA & Assumed allowance \\
+Total & 72.682 mA &  \\
+USB allowance & 100.000 mA & Factory configuration \\
+Remaining & 27.318 mA &  \\
+\bottomrule
+\end{tabularx}
+}
+
+Using the equation specified in the exercise:
+\[ \begin{aligned}I_{\mathrm{remaining}}={}&I_{\mathrm{available}}-(I_{\mathrm{module}}+I_{\mathrm{ADC}}\\&+I_{\mathrm{counter}}+I_{\mathrm{pot}}+I_{\mathrm{LEDs}}+I_{\mathrm{other}})\end{aligned} \]
+\[ I_{\mathrm{remaining}}=100-(20+2.5+34+0.656+14.526+1) \]
+\[ \boxed{I_{\mathrm{remaining}}=27.32\,\mathrm{mA}} \]
+
+\clearpage
+\pbStep{4. Power consumption}
+At nominal 5 V:
+\[ P_{\mathrm{budget}}=VI \]
+\[ P_{\mathrm{budget}}=5(0.072682) \]
+\[ \boxed{P_{\mathrm{budget}}\approx363.4\,\mathrm{mW}} \]
+The corresponding nominal USB allowance is:
+\[ P_{\mathrm{available}}=5(0.1)=500\,\mathrm{mW} \]
+Estimated utilization:
+\[ \boxed{72.68\%} \]
+
+\pbStep{5. Avoiding double-counting}
+The FT245R's 15 mA figure describes the IC's typical operating current. It does not independently establish the total maximum consumption of the assembled module.
+
+The 20 mA module allocation above includes any onboard indicators and passive loads as an estimate. External LEDs are counted separately. If one external LED is moved to a GPIO, only three remain in the rail-mounted LED group, and the fourth is accounted for through its GPIO branch.
+
+\clearpage
+\pbStep{6. USB operating states}
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\caption{USB operating states}\label{Table:PBStates}\\
+\toprule
+\textbf{Operating state} & \textbf{Design consideration} & \textbf{Result} \\\midrule
+Startup & Account for inrush current and capacitor charging & Insufficient evidence \\
+Before enumeration & Respect the USB 2.0 initial 100 mA allowance & Conditional \\
+Configured & Use the actual accepted power descriptor & Conditional pass at 100 mA \\
+Suspend & Disable unnecessary external circuitry to meet suspend requirements & Fail if loads remain powered continuously \\
+\bottomrule
+\end{tabularx}
+}
+
+The FT245R itself specifies approximately 70 $\mu$A typical and 100 $\mu$A maximum suspend current. Four illuminated LEDs alone consume much more than the USB suspend allowance.
+
+A suitable design uses the module's PWREN\# signal with an appropriate power switch to disable external loads when required.
+
+\pbStep{7. Supply-path limitations}
+The supply must also maintain the necessary voltage at the IC pins.
+
+The counter requires at least 4.75 V. At a nominal 5 V source:
+\[ V_{\mathrm{drop(max)}}=5.00-4.75=0.25\,\mathrm{V} \]
+At the estimated board current:
+\[ R_{\mathrm{path(max)}}=\frac{0.25}{0.072682} \]
+\[ \boxed{R_{\mathrm{path(max)}}\approx3.44\,\Omega} \]
+This is the total allowable supply-and-return resistance for an ideal 5.00 V source at that current. A lower host voltage reduces the permitted drop.
+
+The cable, module power path, jumper contacts, breadboard connections and wiring must be checked under load.
+
+The regulated 3.3 V output has a separate 50 mA external-load limit and is unsuitable for directly supplying the 5 V SN74LS193N circuit. See the UM245R power configurations~\cite{UM245RPower}.
+
+\clearpage
+\section{(f) Recommend a design}
+\label{Section:PBRecommendation}
+\pbStep{1. Maximum additional LED branches}
+Retain a 20\% design reserve on the 100 mA USB allowance.
+\[ I_{\mathrm{reserve}}=0.20(100)=20\,\mathrm{mA} \]
+The usable additional current is
+\[ I_{\mathrm{additional}}=27.318-20 \]
+\[ I_{\mathrm{additional}}=7.318\,\mathrm{mA} \]
+Each additional LED requires up to 3.632 mA under the assumed conditions.
+\[ N_{\mathrm{additional}}=\left\lfloor\frac{7.318}{3.632}\right\rfloor \]
+\[ \boxed{N_{\mathrm{additional}}=2} \]
+With six total LEDs:
+\[ I_{\mathrm{total}}=72.682+2(3.632) \]
+\[ \boxed{I_{\mathrm{total}}=79.946\,\mathrm{mA}} \]
+Remaining current:
+\[ \boxed{I_{\mathrm{remaining}}=20.054\,\mathrm{mA}} \]
+Two additional LEDs are mathematically possible under the assumed budget. The remaining margin above the 20\% reserve is extremely small, so I would limit the design to one additional LED until the complete module current is measured.
+
+\clearpage
+\pbStep{2. ADC0804-to-FT245R compatibility}
+Use the FT245R's specified switching-threshold range of 1.0--1.5 V for an initial compatibility check.
+
+High-state separation:
+\[ NM_H=2.4-1.5=\boxed{0.9\,\mathrm{V}} \]
+Low-state separation:
+\[ NM_L=1.0-0.4=\boxed{0.6\,\mathrm{V}} \]
+The nominal FT245R pull-up current when driven low is approximately:
+\[ I_{\mathrm{pullup}}=\frac{5}{200000}=\boxed{25\,\mathrm{\mu A}} \]
+The ADC can sink 1.6 mA at its specified low output voltage.
+\[ 25\,\mathrm{\mu A}<1600\,\mathrm{\mu A} \]
+\textbf{Result --- Conditional pass.}
+
+The threshold separation is positive, but the FT245R does not provide complete conventional guaranteed input-current limits in the referenced table.
+
+\pbStep{3. SN74LS193N-to-FT245R compatibility}
+Connect the counter outputs to four FT245R inputs in a separate test configuration.
+
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcc@{}}
+\caption{Counter outputs to FT245R inputs}\label{Table:PBReverse}\\
+\toprule
+\textbf{Counter output} & \textbf{Counter pin} & \textbf{UM245R input} \\\midrule
+QA & 3 & DB0 \\
+QB & 2 & DB1 \\
+QC & 6 & DB2 \\
+QD & 7 & DB3 \\
+\bottomrule
+\end{tabularx}
+}
+
+High-state separation:
+\[ NM_H=2.7-1.5=\boxed{1.2\,\mathrm{V}} \]
+Low-state separation:
+\[ NM_L=1.0-0.5=\boxed{0.5\,\mathrm{V}} \]
+The nominal 25 $\mu$A pull-up load is much smaller than the counter's 8 mA sink test current.
+
+\textbf{Result --- Conditional pass}, subject to the same FT245R input-specification limitations.
+
+\clearpage
+\pbStep{4. Final verification table}
+{\small\raggedright
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\caption{Final verification table}\label{Table:PBVerify}\\
+\toprule
+\textbf{Design check} & \textbf{Conclusion} \\\midrule
+FT245R $\rightarrow$ ADC WR & Pass under DC model \\
+FT245R $\rightarrow$ counter UP & Pass under DC model \\
+FT245R $\rightarrow$ ADC WR and counter UP & Pass under DC model \\
+Five counter UP inputs & Conditional pass, no remaining low-current margin \\
+Four counter UP inputs plus ADC WR & Conditional pass \\
+ADC0804 $\rightarrow$ FT245R & Conditional pass \\
+SN74LS193N $\rightarrow$ FT245R & Conditional pass \\
+Four rail-powered LEDs & Conditional pass \\
+1 k$\Omega$ active-high GPIO LED & Exceeds conservative design budget \\
+1 k$\Omega$ active-low GPIO LED & Fail \\
+2.4 k$\Omega$ GPIO LED & Pass under assumed DC model \\
+Configured USB power budget & Conditional pass \\
+Guaranteed maximum board consumption & Insufficient evidence \\
+Startup and inrush & Insufficient evidence \\
+Continuously powered external loads during suspend & Fail \\
+Maximum additional LEDs with 20\% reserve & Two estimated \\
+\bottomrule
+\end{tabularx}
+}
+
+\section*{Final conclusion}
+The FT245R operating at 5 V with standard drive can support the shared ADC0804 WR and SN74LS193N UP control signal under the conventional DC loading calculation. The limiting condition is the low-state sink current, producing a calculated fan-out of five counter inputs, or four counter inputs with one ADC WR input.
+
+The estimated complete circuit consumes 72.68 mA, leaving 27.32 mA from the assumed 100 mA configured USB allowance.
+
+I recommend using rail-powered debugging LEDs, 3.3 k$\Omega$ GPIO indicator resistors or buffered indicators, and switched external power for USB suspend operation.
+
+The actual LED identity, EEPROM settings, host power allocation, module maximum current and supply-path voltage drop remain unverified. Consequently, the power-budget result is an engineering estimate rather than a guaranteed hardware qualification.
+\endgroup
